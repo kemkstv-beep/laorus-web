@@ -385,10 +385,15 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     }else{if(lrMode){data=ownData||[];ownData=null;lrMode=false}cur=0;lrMsg('');renderList();renderDetail(false)}
   }
   document.getElementById('lrcat').onchange=function(){switchCat(this.value)};
+  var LRPAGE=300,lrOff=0,lrLastB=-1;
+  function lrBatchNow(nb){return nb<2?0:(Math.floor(Date.now()/600000)+lrOff)%nb}
   function renderList(){
-    listEl.textContent='';var n=0,tot=0;
-    data.forEach(function(d,i){
-      if(!matches(d))return;tot++;if(n>=300)return;
+    listEl.textContent='';var n=0;
+    var idx=[];data.forEach(function(d,i){if(matches(d))idx.push(i)});
+    var tot=idx.length,rot=lrMode&&tot>LRPAGE&&!q.value.trim(),nb=Math.ceil(tot/LRPAGE),bt=0,show;
+    if(rot){bt=lrBatchNow(nb);lrLastB=bt;show=idx.slice(bt*LRPAGE,bt*LRPAGE+LRPAGE)}else show=idx.slice(0,LRPAGE);
+    show.forEach(function(i){
+      var d=data[i];
       var b=el('button');b.type='button';b.setAttribute('role','listitem');
       if(i===cur)b.setAttribute('aria-current','true');
       var t=el('span','t');t.appendChild(el('span','ru',d.ru));t.appendChild(el('span','lo',d.mean));b.appendChild(t);
@@ -398,9 +403,16 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
       b.addEventListener('click',function(){cur=i;renderList();renderDetail(true)});
       listEl.appendChild(b);n++;
     });
-    if(tot>n)listEl.appendChild(el('div','empty','ສະແດງ '+n+' ຈາກ '+tot+' ລາຍການ — ພິມຄົ້ນຫາເພື່ອຫຍໍ້'));
+    if(rot){
+      var info=el('div','empty','🔄 ຊຸດທີ '+(bt+1)+'/'+nb+' ('+tot+' ລາຍການ) — ສະຫຼັບຊຸດອັດຕະໂນມັດທຸກ 10 ນາທີ');
+      var nx=el('button',null,'ສະຫຼັບຊຸດຕໍ່ໄປ ▶');nx.type='button';nx.style.cssText='margin:8px auto;display:block;padding:8px 14px;border-radius:12px;border:0;background:#4a6cf7;color:#fff;font-weight:600';
+      nx.onclick=function(){lrOff++;renderList()};
+      listEl.appendChild(info);listEl.appendChild(nx);
+    }else if(tot>n)listEl.appendChild(el('div','empty','ສະແດງ '+n+' ຈາກ '+tot+' ລາຍການ — ພິມຄົ້ນຫາເພື່ອຫຍໍ້'));
     if(!n)listEl.appendChild(el('div','empty','ບໍ່ພົບຂໍ້ມູນ'));
   }
+  /* ສະຫຼັບຊຸດຄຳອັດຕະໂນມັດທຸກ 10 ນາທີ (ສະເພາະໝວດ laorus, ບໍ່ແຕະບັດທີ່ກຳລັງເຮັດຢູ່) */
+  setInterval(function(){if(!lrMode||document.hidden||q.value.trim())return;var tot=0;data.forEach(function(d){if(matches(d))tot++});var nb=Math.ceil(tot/LRPAGE);if(nb>1&&lrBatchNow(nb)!==lrLastB)renderList()},20000);
   function step(dir){
     var i=cur;
     for(var k=0;k<data.length;k++){i=(i+dir+data.length)%data.length;if(matches(data[i])){cur=i;renderList();renderDetail(true);return}}
