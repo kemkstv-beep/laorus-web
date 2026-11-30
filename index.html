@@ -8488,6 +8488,34 @@ try {
       el.append(h, p, b); document.body.appendChild(el);
     };
     const rd = (n) => F.getDoc(F.doc(db, 'config', n)).then((s) => (s.exists() ? s.data() : null)).catch(() => null);
+
+    /* ===== ສວິດປິດລະບົບ (config/system.maintenance) — ແອດມິນຜ່ານໄດ້, ອ່ານບໍ່ໄດ້ = ເປີດຕາມປົກກະຕິ ===== */
+    const SYS_ADMINS = ['kkem295@gmail.com'];
+    let sysOn = false, sysMsg = '';
+    const isSysAdmin = () => { const u = auth.currentUser; return !!(u && u.emailVerified && SYS_ADMINS.includes((u.email || '').toLowerCase())); };
+    const renderLock = () => {
+      let el = document.getElementById('lr-maint');
+      if (!(sysOn && !isSysAdmin())) { if (el) el.remove(); document.documentElement.style.overflow = ''; return; }
+      if (!el) {
+        el = document.createElement('div'); el.id = 'lr-maint'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-live', 'assertive');
+        el.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:#0b1030;color:#fff;font:16px/1.7 system-ui,sans-serif';
+        const box = document.createElement('div'); box.style.maxWidth = '420px';
+        const i = document.createElement('div'); i.style.cssText = 'font-size:56px;margin-bottom:8px'; i.textContent = '🛠';
+        const h = document.createElement('div'); h.style.cssText = 'font-size:22px;font-weight:800;margin-bottom:10px'; h.textContent = 'ລະບົບປິດປັບປຸງຊົ່ວຄາວ';
+        const p = document.createElement('div'); p.id = 'lr-maint-msg'; p.style.cssText = 'white-space:pre-wrap;opacity:.9';
+        const a = document.createElement('a'); a.href = 'admin.html'; a.textContent = 'ສຳລັບຜູ້ດູແລ'; a.style.cssText = 'display:inline-block;margin-top:22px;font-size:12px;color:#8ea2ff';
+        box.append(i, h, p, a); el.appendChild(box); document.body.appendChild(el);
+      }
+      el.querySelector('#lr-maint-msg').textContent = sysMsg || 'ກະລຸນາກັບມາໃໝ່ພາຍຫຼັງ. ຂໍອະໄພໃນຄວາມບໍ່ສະດວກ.';
+      document.documentElement.style.overflow = 'hidden';
+    };
+    const checkSys = () => F.getDoc(F.doc(db, 'config', 'system')).then((s) => {
+      sysOn = !!(s.exists() && s.data().maintenance === true); sysMsg = s.exists() ? String(s.data().msg || '').slice(0, 400) : ''; renderLock();
+    }).catch(() => { /* ອ່ານບໍ່ໄດ້ = ບໍ່ລັອກ */ });
+    checkSys();
+    setInterval(() => { if (!document.hidden) checkSys(); }, 90000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkSys(); });
+    window.addEventListener('lrfb-auth', renderLock);
     Promise.all([rd('public'), rd('content')]).then(([pub, con]) => {
       if (pub || con) { applyContent(pub, con); try { if (typeof window.draw === 'function') window.draw(); } catch (_) {} }
       if (pub) showAnn(pub.announcements || []);

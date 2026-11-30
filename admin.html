@@ -114,6 +114,8 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
       <button role="tab" data-tab="cats" aria-selected="false">🗂 ໝວດໝູ່</button>
       <button role="tab" data-tab="fix" aria-selected="false">✏️ ແກ້ຂໍ້ຄວາມ</button>
       <button role="tab" data-tab="feat" aria-selected="false">🧩 ຟີເຈີ</button>
+      <button role="tab" data-tab="system" aria-selected="false">🔌 ເປີດ/ປິດລະບົບ</button>
+      <button role="tab" data-tab="studio" aria-selected="false">🎬 Studio ⇄ ແອບ</button>
       <button role="tab" data-tab="news" aria-selected="false">📣 ປະກາດ</button>
       <button role="tab" data-tab="raw" aria-selected="false">🗄 ຖານຂໍ້ມູນ</button>
       <button role="tab" data-tab="help" aria-selected="false">📘 ວິທີໃຊ້</button>
@@ -187,7 +189,7 @@ $("#btn-google").onclick = async () => {
 $("#btn-out").onclick = () => signOut(auth);
 /* ===== Tabs ===== */
 let currentTab = "overview";
-const tabs = { help: vHelp, overview: vOverview, visitors: vVisitors, users: vUsers, vocab: vVocab, read: vRead, dialog: vDialog, pics: vPics, cats: vCats, fix: vFix, feat: vFeat, news: vNews, raw: vRaw, command: vCommand, ai: vAI, backup: vBackup, diagnostics: vDiagnostics, setup: vSetup };
+const tabs = { help: vHelp, overview: vOverview, visitors: vVisitors, users: vUsers, vocab: vVocab, read: vRead, dialog: vDialog, pics: vPics, cats: vCats, fix: vFix, feat: vFeat, system: vSystem, studio: vStudio, news: vNews, raw: vRaw, command: vCommand, ai: vAI, backup: vBackup, diagnostics: vDiagnostics, setup: vSetup };
 view.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go, b.dataset.then); });
 $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-tab]"); if (b) go(b.dataset.tab); });
 function go(t, then) {
@@ -961,6 +963,97 @@ function vHelp() {
     ${step("👁 ເບິ່ງຜູ້ເຂົ້າຊົມ", ["ແຖບ <b>ຜູ້ເຂົ້າຊົມ</b>: ທຸກຄົນທີ່ເປີດເວັບ ພ້ອມປະເທດ, ອຸປະກອນ, ເວລາເຂົ້າ", "ແຖບ <b>ຜູ້ໃຊ້</b>: ສະເພາະຄົນທີ່ສະໝັກບັນຊີ (ແກ້ຊື່/ເບີໂທ/ສົ່ງອອກ CSV)"])}
     ${step("📣 ປະກາດ ແລະ 🧩 ຟີເຈີ", ["ແຖບ <b>ປະກາດ</b>: ຂຽນຂໍ້ຄວາມສະແດງໃຫ້ຜູ້ໃຊ້ທຸກຄົນເຫັນ", "ແຖບ <b>ຟີເຈີ</b>: ຕິກເພື່ອເຊື່ອງປຸ່ມ/ຟັງຊັນໃນແອັບ"])}`;
 }
+
+/* ===== ເປີດ/ປິດລະບົບ (Kill Switch) — ເກັບໃນ config/system (ແຍກຈາກ config/public ເພື່ອບໍ່ຖືກຂຽນທັບ) ===== */
+async function vSystem() {
+  let cur = {};
+  try { const sn = await getDoc(doc(db, "config", "system")); cur = sn.exists() ? sn.data() : {}; } catch (e) { view.innerHTML = '<div class="msg err">' + esc(errText(e)) + "</div>"; return; }
+  const on = cur.maintenance === true;
+  view.innerHTML = `<h2>🔌 ເປີດ / ປິດລະບົບ</h2>
+    <div class="card"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div style="font-size:34px">${on ? "🔴" : "🟢"}</div>
+      <div><div style="font-size:18px;font-weight:800">${on ? "ລະບົບປິດຢູ່ — ຜູ້ໃຊ້ທຸກຄົນເຂົ້າບໍ່ໄດ້" : "ລະບົບເປີດ — ເຮັດວຽກປົກກະຕິ"}</div>
+      <div style="color:var(--sub);font-size:13px">${cur.at && cur.at.toDate ? "ປ່ຽນລ່າສຸດ: " + esc(fmtDate(cur.at)) + (cur.by ? " ໂດຍ " + esc(cur.by) : "") : "ຍັງບໍ່ເຄີຍປ່ຽນ"}</div></div></div>
+      <label style="margin-top:12px">ຂໍ້ຄວາມທີ່ສະແດງໃຫ້ຜູ້ໃຊ້ (ເມື່ອປິດ)</label>
+      <textarea id="sy-msg" rows="3" maxlength="400" placeholder="ລະບົບກຳລັງປັບປຸງ ກະລຸນາກັບມາໃໝ່ພາຍຫຼັງ">${esc(cur.msg || "")}</textarea>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        ${on ? '<button class="btn" id="sy-open">🟢 ເປີດລະບົບຄືນ</button>' : '<button class="btn bad" id="sy-close">🔴 ປິດລະບົບທັງໝົດ</button>'}
+        <button class="btn sec" id="sy-save">ບັນທຶກສະເພາະຂໍ້ຄວາມ</button></div>
+      <div id="sy-note" class="msg" hidden></div></div>
+    <div class="card"><h3>ວິທີທີ່ມັນເຮັດວຽກ</h3><ul style="margin:0;padding-left:18px;line-height:1.7;font-size:14px">
+      <li>ເມື່ອປິດ ແອບຫຼັກ (index.html) ຈະສະແດງໜ້າ “ປິດປັບປຸງ” ແທນແອບ — ຜູ້ໃຊ້ກົດຂ້າມບໍ່ໄດ້. ຄົນທີ່ເປີດແອບຄ້າງຢູ່ຈະຖືກລັອກພາຍໃນປະມານ 1–2 ນາທີ.</li>
+      <li>ບັນຊີແອດມິນ (${esc(ADMIN_EMAILS[0])}) ຜ່ານໄດ້ສະເໝີ ແລະ ໜ້າແອດມິນ/Studio ບໍ່ຖືກປິດ ເພື່ອໃຫ້ເປີດຄືນໄດ້.</li>
+      <li>ຂໍ້ມູນຜູ້ໃຊ້ ແລະ ຄຳສັບບໍ່ຖືກລຶບ ຫຼື ແກ້ຫຍັງ — ເປັນພຽງສວິດສະແດງໜ້າ.</li>
+      <li>ຖ້າອ່ານສວິດບໍ່ໄດ້ (ເນັດຫຼຸດ/Firebase ລົ້ມ) ແອບຈະເປີດຕາມປົກກະຕິ ບໍ່ລັອກທຸກຄົນ.</li>
+      <li>ນີ້ແມ່ນການລັອກຝັ່ງໜ້າເວັບ (ບໍ່ແມ່ນການຕັດຖານຂໍ້ມູນ).</li></ul></div>`;
+  const n = $("#sy-note");
+  const write = async (flag) => {
+    const data = { maintenance: flag, msg: $("#sy-msg").value.trim().slice(0, 400), at: serverTimestamp(), by: (me && me.email) || "" };
+    try { await setDoc(doc(db, "config", "system"), data, { merge: true }); localAudit("System " + (flag ? "CLOSE" : "OPEN"), data.msg); return true; }
+    catch (e) { note(n, errText(e), "err"); return false; }
+  };
+  const c = $("#sy-close"), o = $("#sy-open");
+  if (c) c.onclick = async () => { const t = prompt("ຢືນຢັນການປິດລະບົບສຳລັບຜູ້ໃຊ້ທຸກຄົນ — ພິມຄຳວ່າ CLOSE"); if (t !== "CLOSE") return note(n, "ຍົກເລີກ (ບໍ່ໄດ້ພິມ CLOSE)", "info"); if (await write(true)) vSystem(); };
+  if (o) o.onclick = async () => { if (await write(false)) vSystem(); };
+  $("#sy-save").onclick = async () => { if (await write(on)) note(n, "ບັນທຶກແລ້ວ", "ok"); };
+}
+
+/* ===== Studio ⇄ ແອບ: ນຳຂໍ້ມູນແອບເຂົ້າ Studio / ສົ່ງອອກ (ອ່ານຢ່າງດຽວ — ບໍ່ຂຽນຫຍັງກັບຄືນລະບົບ) ===== */
+const IN_STUDIO = (() => { try { return window.parent !== window; } catch (_) { return false; } })();
+let studioWait = null;
+window.addEventListener("message", (e) => {
+  const d = e.data; if (!d || d.lrAdmin !== 1 || e.source !== window.parent) return;
+  if (studioWait) studioWait(d);
+});
+function askStudio(msg) {
+  return new Promise((res, rej) => {
+    const t = setTimeout(() => { studioWait = null; rej(new Error("Studio ບໍ່ຕອບ")); }, 8000);
+    studioWait = (d) => { clearTimeout(t); studioWait = null; res(d); };
+    window.parent.postMessage(Object.assign({ lrAdmin: 1 }, msg), "*");
+  });
+}
+function saveFile(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type: type + ";charset=utf-8" })), a = document.createElement("a");
+  a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+const csvCell = (x) => '"' + String(x == null ? "" : x).replace(/"/g, '""') + '"';
+async function vStudio() {
+  let V;
+  try { V = await loadJson("vocab-base.json"); } catch (e) { view.innerHTML = '<div class="msg err">' + esc(errText(e)) + "</div>"; return; }
+  const cats = Object.keys(V.categories || {});
+  const total = cats.reduce((a, c) => a + V.categories[c].length, 0);
+  view.innerHTML = `<h2>🎬 Studio ⇄ ແອບ</h2>
+    <p class="msg info">ໂຫຼດຂໍ້ມູນຄຳສັບຂອງແອບມາໃຊ້ໃນ Studio ແລະ ສົ່ງອອກໄດ້ຕາມໃຈ. ແຖບນີ້ <b>ອ່ານຢ່າງດຽວ</b> — ບໍ່ແກ້ ຫຼື ລຶບຂໍ້ມູນຂອງແອບ ແລະ ບໍ່ກະທົບຜູ້ໃຊ້.</p>
+    <div class="card"><h3>1) ນຳຄຳສັບຈາກແອບເຂົ້າ Studio</h3>
+      ${IN_STUDIO ? "" : '<p class="msg err">ເປີດແຖບນີ້ຈາກພາຍໃນ Studio (ປຸ່ມ 🛠 ແອດມິນ) ຈຶ່ງຈະສົ່ງເຂົ້າ Studio ໄດ້ — ແຕ່ການສົ່ງອອກຂ້າງລຸ່ມໃຊ້ໄດ້ປົກກະຕິ.</p>'}
+      <label>ໝວດ (ທັງໝົດ ${total} ຄຳ)</label>
+      <select id="st-cat"><option value="">— ທຸກໝວດ —</option>${cats.map((c) => `<option value="${esc(c)}">${esc(c)} (${V.categories[c].length})</option>`).join("")}</select>
+      <div style="margin-top:10px"><button class="btn" id="st-send" ${IN_STUDIO ? "" : "disabled"}>⬇ ສົ່ງເຂົ້າ Studio (ຂ້າມຄຳຊ້ຳ)</button></div>
+      <div id="st-note" class="msg" hidden></div></div>
+    <div class="card"><h3>2) ສົ່ງອອກຄຳສັບຂອງແອບ</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" id="ex-csv">CSV (ລັດເຊຍ, ຄຳອ່ານ, ລາວ, ໝວດ)</button><button class="btn sec" id="ex-json">JSON</button></div></div>
+    <div class="card"><h3>3) ສົ່ງອອກຄຳຈາກ Studio</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" id="sx-csv" ${IN_STUDIO ? "" : "disabled"}>CSV</button><button class="btn sec" id="sx-json" ${IN_STUDIO ? "" : "disabled"}>JSON</button></div></div>`;
+  const n = $("#st-note");
+  const rows = (cat) => (cat ? [cat] : cats).flatMap((c) => V.categories[c].map((r) => ({ ru: r[0], read: r[1], lao: r[2], cat: c })));
+  $("#st-send").onclick = async () => {
+    const R = rows($("#st-cat").value).filter((r) => r.ru && r.lao);
+    if (!R.length) return note(n, "ບໍ່ມີຄຳໃຫ້ສົ່ງ", "info");
+    if (R.length > 400 && !confirm("ຈະສົ່ງ " + R.length + " ຄຳເຂົ້າ Studio (Studio ຈະໂຫຼດໃໝ່). ດຳເນີນການ?")) return;
+    try { const d = await askStudio({ type: "import", rows: R.map((r) => ({ ru: r.ru, pron: r.read || "", mean: r.lao })) }); note(n, "ສຳເລັດ: ເພີ່ມ " + d.added + " ຄຳ · ຂ້າມຄຳຊ້ຳ " + d.skipped, "ok"); }
+    catch (e) { note(n, e.message, "err"); }
+  };
+  $("#ex-csv").onclick = () => saveFile("laorus-vocab.csv", "﻿ru,read,lao,category\n" + rows("").map((r) => [r.ru, r.read, r.lao, r.cat].map(csvCell).join(",")).join("\n"), "text/csv");
+  $("#ex-json").onclick = () => saveFile("laorus-vocab.json", JSON.stringify(V, null, 1), "application/json");
+  const fromStudio = async (kind) => {
+    try { const d = await askStudio({ type: "export" }); const R = d.rows || [];
+      if (kind === "csv") saveFile("studio-phrases.csv", "﻿ru,pron,mean\n" + R.map((r) => [r.ru, r.pron, r.mean].map(csvCell).join(",")).join("\n"), "text/csv");
+      else saveFile("studio-phrases.json", JSON.stringify(R, null, 1), "application/json");
+      note(n, "ສົ່ງອອກ " + R.length + " ລາຍການຈາກ Studio", "ok"); } catch (e) { note(n, e.message, "err"); }
+  };
+  $("#sx-csv").onclick = () => fromStudio("csv"); $("#sx-json").onclick = () => fromStudio("json");
+}
+
 /* ===== ເລີ່ມຕົ້ນ ===== */
 let me = null;
 onAuthStateChanged(auth, (u) => {
