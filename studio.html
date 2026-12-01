@@ -986,8 +986,41 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     o.appendChild(h);if(fail)o.appendChild(el('p',null,'⚠ ຂ້າມ '+fail+' ຮູບທີ່ສ້າງບໍ່ສຳເລັດ'));o.appendChild(el('p',null,'ກົດຄ້າງທີ່ຮູບ → "ບັນທຶກໃສ່ຮູບພາບ" (iPhone) ຫຼືໃຊ້ປຸ່ມຂ້າງເທິງ'));
     var g=el('div');g.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px';
     files.forEach(function(f,i){var c=el('div');var im=document.createElement('img');im.loading='lazy';im.decoding='async';im.src=f.url;im.style.cssText='width:100%;border-radius:6px';c.appendChild(im);
-      var b=el('button','copy small','📤 '+f.name);b.type='button';b.onclick=function(){share([fl[i]])};c.appendChild(b);g.appendChild(c)});
+      var b=el('button','copy small','📤 '+f.name);b.type='button';b.onclick=function(){share([fl[i]])};c.appendChild(b);
+      if(f.st){var eb=el('button','copy small','✏️ ແກ້ຂໍ້ຄວາມ');eb.type='button';eb.style.marginTop='6px';eb.onclick=function(){editCard(f,i,im,fl)};c.appendChild(eb)}
+      g.appendChild(c)});
     o.appendChild(g);document.body.appendChild(o)}
+  /* ===== ແກ້ຂໍ້ຄວາມໃນຮູບກ່ອນບັນທຶກ: ເຮັດຮູບໃໝ່ຈາກຂໍ້ຄວາມທີ່ແກ້ ===== */
+  function editCard(f,i,im,fl){
+    var st=JSON.parse(JSON.stringify(f.st)),fields=[];
+    if(st.lines){st.lines.forEach(function(t,k){fields.push({get:function(){return st.lines[k]},set:function(v){st.lines[k]=v}})})}
+    else(st.items||[]).forEach(function(it){if(it&&it.t==='txt'&&!it.b)fields.push({get:function(){return it.v},set:function(v){it.v=v}})});
+    var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px';
+    var bx=el('div');bx.style.cssText='background:var(--surface);color:var(--fg);border-radius:12px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px';
+    bx.appendChild(el('b',null,'✏️ ແກ້ຂໍ້ຄວາມ — '+f.name));
+    var preview=document.createElement('img');preview.src=f.url;preview.style.cssText='width:100%;max-height:34vh;object-fit:contain;border-radius:6px;background:#000';bx.appendChild(preview);
+    var tas=[];
+    if(!fields.length)bx.appendChild(el('p',null,'ບໍ່ມີຂໍ້ຄວາມໃຫ້ແກ້ໃນຮູບນີ້'));
+    fields.forEach(function(fd,k){var ta=document.createElement('textarea');ta.value=fd.get()||'';ta.rows=Math.min(4,Math.max(1,(ta.value.match(/\n/g)||[]).length+1));ta.setAttribute('aria-label','ຂໍ້ຄວາມ '+(k+1));ta.style.cssText='width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:16px var(--font-body)';bx.appendChild(ta);tas.push(ta)});
+    var msg=el('div',null,'');msg.style.cssText='font-size:13px;color:var(--muted)';bx.appendChild(msg);
+    var row=el('div');row.style.cssText='display:flex;gap:8px';
+    function bt(t,pri){var b=el('button',null,t);b.type='button';b.style.cssText='flex:1;min-height:44px;border-radius:8px;border:'+(pri?'0':'1px solid var(--line)')+';background:'+(pri?'var(--accent)':'var(--mono)')+';color:'+(pri?'var(--accent-fg)':'var(--fg)')+';font:600 14px var(--font-body);cursor:pointer';row.appendChild(b);return b}
+    var ok=bt('ບັນທຶກການແກ້ໄຂ',1),no=bt('ຍົກເລີກ');
+    no.onclick=function(){ov.remove()};
+    ok.onclick=async function(){
+      if(!fields.length){ov.remove();return}
+      ok.disabled=true;msg.textContent='ກຳລັງສ້າງຮູບໃໝ່...';
+      tas.forEach(function(ta,k){fields[k].set(ta.value)});
+      var cur0=null;
+      try{cur0=window.__edGet();var blob=await T(window.__edRender(st,f.fmt,f.sc),20000);
+        if(!blob||blob==='timeout')throw new Error('timeout');
+        URL.revokeObjectURL(f.url);f.blob=blob;f.url=URL.createObjectURL(blob);f.st=st;im.src=f.url;fl[i]=new File([blob],f.name,{type:blob.type});
+        if(designs[f.no]||done[f.no]){designs[f.no]=st;persist()}
+        ov.remove()}
+      catch(e){msg.textContent='ສ້າງຮູບໃໝ່ບໍ່ສຳເລັດ — ລອງອີກຄັ້ງ';ok.disabled=false}
+      try{if(cur0)await T(window.__edSet(cur0),8000)}catch(e){}
+    };
+    bx.appendChild(row);ov.appendChild(bx);document.body.appendChild(ov);if(tas[0])tas[0].focus()}
   var busy=false;
   function T(p,ms){return Promise.race([p,new Promise(function(r){setTimeout(function(){r('timeout')},ms)})])}
   var CT=null;function crc(u){if(!CT){CT=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CT[n]=c>>>0}}var c2=0xFFFFFFFF;for(var i=0;i<u.length;i++)c2=CT[(c2^u[i])&255]^(c2>>>8);return(c2^0xFFFFFFFF)>>>0}
@@ -1010,7 +1043,7 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
       for(var i=0;i<list.length&&!stop;i++){var d=list[i];tx.textContent='ກຳລັງສ້າງ '+(i+1)+' / '+list.length;fill.style.width=(i/list.length*100)+'%';
         try{var st=d.st||designs[d.no]||{lines:[d.ru,d.pron,d.mean,d.note].filter(Boolean)};
           var blob=await T(window.__edRender(st,fmt,sc),20000);
-          if(blob&&blob!=='timeout'){files.push({name:'chalk-card-'+String(d.no).padStart(3,'0')+'.'+fmt,blob:blob,url:URL.createObjectURL(blob)})}else fail++}
+          if(blob&&blob!=='timeout'){files.push({name:'chalk-card-'+String(d.no).padStart(3,'0')+'.'+fmt,blob:blob,url:URL.createObjectURL(blob),st:st,no:d.no,fmt:fmt,sc:sc})}else fail++}
         catch(e){fail++}
         await new Promise(function(r){setTimeout(r,20)})}}
     catch(e){}
