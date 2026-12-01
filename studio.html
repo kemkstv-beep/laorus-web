@@ -712,7 +712,7 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
       var mime=fmt==='png'?'image/png':fmt==='jpg'?'image/jpeg':'image/webp',o=document.createElement('canvas');o.width=Math.round(W*sc);o.height=Math.round(H*sc);
       o.getContext('2d').drawImage(cv,0,0,o.width,o.height);draw();
       return new Promise(function(r){o.toBlob(r,mime,.92)})}
-    window.__edGet=snapState;window.__edSet=setState;window.__edRender=renderState;
+    window.__edGet=snapState;window.__edSet=setState;window.__edRender=renderState;window.__edFonts=FONTS;window.__edFkey=fkey;window.__edBG=BG;
     window.__edDraw=function(){draw()};
     size();ui();draw();
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){draw()});
@@ -987,40 +987,98 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     var g=el('div');g.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px';
     files.forEach(function(f,i){var c=el('div');var im=document.createElement('img');im.loading='lazy';im.decoding='async';im.src=f.url;im.style.cssText='width:100%;border-radius:6px';c.appendChild(im);
       var b=el('button','copy small','📤 '+f.name);b.type='button';b.onclick=function(){share([fl[i]])};c.appendChild(b);
-      if(f.st){var eb=el('button','copy small','✏️ ແກ້ຂໍ້ຄວາມ');eb.type='button';eb.style.marginTop='6px';eb.onclick=function(){editCard(f,i,im,fl)};c.appendChild(eb)}
+      if(f.st){var eb=el('button','copy small','✏️ ແກ້ຮູບ / ຂໍ້ຄວາມ');eb.type='button';eb.style.marginTop='6px';eb.onclick=function(){editCard(f,i,im,fl)};c.appendChild(eb)}
       g.appendChild(c)});
     o.appendChild(g);document.body.appendChild(o)}
-  /* ===== ແກ້ຂໍ້ຄວາມໃນຮູບກ່ອນບັນທຶກ: ເຮັດຮູບໃໝ່ຈາກຂໍ້ຄວາມທີ່ແກ້ ===== */
-  function editCard(f,i,im,fl){
-    var st=JSON.parse(JSON.stringify(f.st)),fields=[];
-    if(st.lines){st.lines.forEach(function(t,k){fields.push({get:function(){return st.lines[k]},set:function(v){st.lines[k]=v}})})}
-    else(st.items||[]).forEach(function(it){if(it&&it.t==='txt'&&!it.b)fields.push({get:function(){return it.v},set:function(v){it.v=v}})});
-    var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px';
-    var bx=el('div');bx.style.cssText='background:var(--surface);color:var(--fg);border-radius:12px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px';
-    bx.appendChild(el('b',null,'✏️ ແກ້ຂໍ້ຄວາມ — '+f.name));
-    var preview=document.createElement('img');preview.src=f.url;preview.style.cssText='width:100%;max-height:34vh;object-fit:contain;border-radius:6px;background:#000';bx.appendChild(preview);
-    var tas=[];
-    if(!fields.length)bx.appendChild(el('p',null,'ບໍ່ມີຂໍ້ຄວາມໃຫ້ແກ້ໃນຮູບນີ້'));
-    fields.forEach(function(fd,k){var ta=document.createElement('textarea');ta.value=fd.get()||'';ta.rows=Math.min(4,Math.max(1,(ta.value.match(/\n/g)||[]).length+1));ta.setAttribute('aria-label','ຂໍ້ຄວາມ '+(k+1));ta.style.cssText='width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:16px var(--font-body)';bx.appendChild(ta);tas.push(ta)});
+  /* ===== ແກ້ຮູບກ່ອນບັນທຶກ: ຂໍ້ຄວາມ, ຟອນ, ສີຕົວໜັງສື, ສີ/ຮູບພື້ນຫຼັງ → ເຮັດຮູບໃໝ່ ===== */
+  async function editCard(f,i,im,fl){
+    var cur0=null,st=JSON.parse(JSON.stringify(f.st));
+    try{cur0=window.__edGet();
+      if(st.lines){await T(window.__edSet(st),8000);st=window.__edGet()}
+    }catch(e){}
+    try{if(cur0)await T(window.__edSet(cur0),8000)}catch(e){}
+    st=JSON.parse(JSON.stringify(st));
+    var FO=window.__edFonts||{},FK=window.__edFkey||function(){return 'lao'},BGM=window.__edBG||{};
+    var texts=(st.items||[]).filter(function(it){return it&&it.t==='txt'&&!it.b});
+    var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:12px';
+    var bx=el('div');bx.style.cssText='background:var(--surface);color:var(--fg);border-radius:12px;padding:14px;width:100%;max-width:440px;max-height:94vh;overflow:auto;display:flex;flex-direction:column;gap:10px';
+    var CS='width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:15px var(--font-body)';
+    function sec(t){var d=el('b',null,t);d.style.cssText='margin-top:4px;font-size:14px';bx.appendChild(d)}
+    bx.appendChild(el('b',null,'✏️ ແກ້ຮູບ — '+f.name));
+    var preview=document.createElement('img');preview.src=f.url;preview.style.cssText='width:100%;max-height:30vh;object-fit:contain;border-radius:6px;background:#000';bx.appendChild(preview);
+    /* ພື້ນຫຼັງ */
+    sec('🎨 ພື້ນຫຼັງ');
+    var bgs=document.createElement('select');bgs.style.cssText=CS;bgs.setAttribute('aria-label','ສີພື້ນຫຼັງ');
+    var srcBg=document.getElementById('edbg');Array.prototype.forEach.call(srcBg.options,function(op){bgs.add(new Option(op.textContent,op.value))});bgs.value=st.bg||'green';
+    var bgc=document.createElement('input');bgc.type='color';bgc.value=/^#[0-9a-f]{6}$/i.test(st.bc||'')?st.bc:'#1f4a39';bgc.style.cssText='width:100%;height:42px;border-radius:8px;border:1px solid var(--line);background:var(--mono)';bgc.setAttribute('aria-label','ເລືອກສີເອງ');
+    bgc.style.display=bgs.value==='color'?'':'none';
+    var recolor=false;
+    bx.appendChild(bgs);bx.appendChild(bgc);
+    var sw=el('div');sw.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+    [['#7a1f2b','ແດງ','red'],['#1d3b5c','ຟ້າ','blue'],['#1f4a39','ຂຽວ','green'],['#2a2a2c','ດຳ','black'],['#8a5a33','ໄມ້','wood'],['#f6eedc','ຄຣີມ','paper']].forEach(function(c){
+      var b=el('button',null,c[1]);b.type='button';b.style.cssText='flex:1;min-width:54px;min-height:40px;border-radius:8px;border:2px solid var(--line);background:'+c[0]+';color:'+(c[2]==='paper'?'#222':'#fff')+';font:600 13px var(--font-body);cursor:pointer';
+      b.onclick=function(){bgs.value=c[2];bgs.onchange()};sw.appendChild(b)});
+    bx.appendChild(sw);
+    var abs=document.createElement('select'),acs=document.createElement('select');abs.style.cssText=acs.style.cssText=CS;
+    var sa=document.getElementById('edab'),sc2=document.getElementById('edac');
+    if(sa)Array.prototype.forEach.call(sa.options,function(op){abs.add(new Option(op.textContent,op.value))});
+    if(sc2)Array.prototype.forEach.call(sc2.options,function(op){acs.add(new Option(op.textContent,op.value))});
+    abs.value=String(st.ab==null?-1:st.ab);acs.value=String(st.ac==null?-1:st.ac);
+    abs.setAttribute('aria-label','ຂອບ');acs.setAttribute('aria-label','ຮູບປະກອບ');
+    bx.appendChild(abs);bx.appendChild(acs);
+    var up=document.createElement('input');up.type='file';up.accept='image/*';up.style.display='none';
+    var upb=el('button',null,'📷 ເລືອກຮູບຈາກເຄື່ອງເປັນພື້ນຫຼັງ');upb.type='button';upb.style.cssText='min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:600 14px var(--font-body);cursor:pointer';
+    var rmb=el('button',null,'✕ ເອົາຮູບພື້ນຫຼັງອອກ');rmb.type='button';rmb.style.cssText=upb.style.cssText;
+    var upm=el('div',null,'');upm.style.cssText='font-size:12px;color:var(--muted)';
+    function hasBgImg(){return (st.items||[]).some(function(it){return it&&it.bgfill})}
+    function updUp(){rmb.style.display=hasBgImg()?'':'none';upm.textContent=hasBgImg()?'ໃຊ້ຮູບຂອງເຈົ້າເປັນພື້ນຫຼັງຢູ່':''}
+    upb.onclick=function(){up.click()};
+    up.onchange=function(){var fi=up.files&&up.files[0];if(!fi)return;var rd=new FileReader();
+      rd.onload=function(){var src=String(rd.result),imx=new Image();imx.onload=function(){
+        var c=document.createElement('canvas'),sc=Math.min(1,1600/Math.max(imx.naturalWidth,imx.naturalHeight));c.width=Math.round(imx.naturalWidth*sc);c.height=Math.round(imx.naturalHeight*sc);c.getContext('2d').drawImage(imx,0,0,c.width,c.height);
+        var d=c.toDataURL('image/jpeg',.86),k=Math.max(st.W/c.width,st.H/c.height);
+        st.items=(st.items||[]).filter(function(it){return !(it&&it.bgfill)});
+        st.items.unshift({t:'img',bgfill:1,src:d,img:null,x:st.W/2,y:st.H/2,w:c.width*k,h:c.height*k,r:0,fi:0});updUp()};imx.src=src};
+      rd.readAsDataURL(fi);up.value=''};
+    rmb.onclick=function(){st.items=(st.items||[]).filter(function(it){return !(it&&it.bgfill)});updUp()};
+    bx.appendChild(upb);bx.appendChild(up);bx.appendChild(rmb);bx.appendChild(upm);updUp();
+    /* ຂໍ້ຄວາມ */
+    sec('✍️ ຂໍ້ຄວາມ ແລະ ຟອນ (ແຕ່ລະແຖບ)');
+    var fontOpts=document.getElementById('edfont'),rows=[];
+    if(!texts.length)bx.appendChild(el('p',null,'ບໍ່ມີຂໍ້ຄວາມໃຫ້ແກ້ໃນຮູບນີ້'));
+    texts.forEach(function(it,k){
+      var box=el('div');box.style.cssText='display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px';
+      var ta=document.createElement('textarea');ta.value=it.v||'';ta.rows=Math.min(4,Math.max(1,(ta.value.match(/\n/g)||[]).length+1));ta.setAttribute('aria-label','ຂໍ້ຄວາມ '+(k+1));ta.style.cssText=CS;
+      var r2=el('div');r2.style.cssText='display:flex;gap:6px';
+      var fs=document.createElement('select');fs.style.cssText=CS+';flex:1';fs.setAttribute('aria-label','ຟອນ ແຖບ '+(k+1));
+      if(fontOpts)Array.prototype.forEach.call(fontOpts.options,function(op){fs.add(new Option(op.textContent,op.value))});
+      fs.value=FK(it.f);if(fs.value!==FK(it.f)&&fs.options.length)fs.selectedIndex=0;
+      var hx=/^#[0-9a-f]{6}$/i.test(it.c||'')?it.c:'#f4f6ee',ci=document.createElement('input');ci.type='color';ci.value=hx;ci.style.cssText='width:52px;height:42px;border-radius:8px;border:1px solid var(--line);background:var(--mono)';ci.setAttribute('aria-label','ສີຕົວໜັງສື ແຖບ '+(k+1));
+      var cdirty=false,fdirty=false;ci.oninput=function(){cdirty=true};fs.onchange=function(){fdirty=true};
+      r2.appendChild(fs);r2.appendChild(ci);box.appendChild(ta);box.appendChild(r2);bx.appendChild(box);rows.push({it:it,ta:ta,fs:fs,ci:ci,cd:function(){return cdirty},fd:function(){return fdirty},setC:function(v){ci.value=v;cdirty=true}})});
+    bgs.onchange=function(){bgc.style.display=bgs.value==='color'?'':'none';var b=BGM[bgs.value];if(b&&b[2]&&confirm('ປ່ຽນສີຕົວໜັງສືໃຫ້ເຂົ້າກັບພື້ນຫຼັງນີ້ນຳບໍ?'))rows.forEach(function(r){r.setC(b[2])})};
     var msg=el('div',null,'');msg.style.cssText='font-size:13px;color:var(--muted)';bx.appendChild(msg);
-    var row=el('div');row.style.cssText='display:flex;gap:8px';
-    function bt(t,pri){var b=el('button',null,t);b.type='button';b.style.cssText='flex:1;min-height:44px;border-radius:8px;border:'+(pri?'0':'1px solid var(--line)')+';background:'+(pri?'var(--accent)':'var(--mono)')+';color:'+(pri?'var(--accent-fg)':'var(--fg)')+';font:600 14px var(--font-body);cursor:pointer';row.appendChild(b);return b}
-    var ok=bt('ບັນທຶກການແກ້ໄຂ',1),no=bt('ຍົກເລີກ');
+    var row=el('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+    function bt(t,pri){var b=el('button',null,t);b.type='button';b.style.cssText='flex:1;min-width:110px;min-height:44px;border-radius:8px;border:'+(pri?'0':'1px solid var(--line)')+';background:'+(pri?'var(--accent)':'var(--mono)')+';color:'+(pri?'var(--accent-fg)':'var(--fg)')+';font:600 14px var(--font-body);cursor:pointer';row.appendChild(b);return b}
+    var pv=bt('👁 ເບິ່ງຕົວຢ່າງ'),ok=bt('ບັນທຶກການແກ້ໄຂ',1),no=bt('ຍົກເລີກ');
     no.onclick=function(){ov.remove()};
-    ok.onclick=async function(){
-      if(!fields.length){ov.remove();return}
-      ok.disabled=true;msg.textContent='ກຳລັງສ້າງຮູບໃໝ່...';
-      tas.forEach(function(ta,k){fields[k].set(ta.value)});
-      var cur0=null;
-      try{cur0=window.__edGet();var blob=await T(window.__edRender(st,f.fmt,f.sc),20000);
-        if(!blob||blob==='timeout')throw new Error('timeout');
-        URL.revokeObjectURL(f.url);f.blob=blob;f.url=URL.createObjectURL(blob);f.st=st;im.src=f.url;fl[i]=new File([blob],f.name,{type:blob.type});
-        if(designs[f.no]||done[f.no]){designs[f.no]=st;persist()}
-        ov.remove()}
-      catch(e){msg.textContent='ສ້າງຮູບໃໝ່ບໍ່ສຳເລັດ — ລອງອີກຄັ້ງ';ok.disabled=false}
-      try{if(cur0)await T(window.__edSet(cur0),8000)}catch(e){}
-    };
-    bx.appendChild(row);ov.appendChild(bx);document.body.appendChild(ov);if(tas[0])tas[0].focus()}
+    function collect(){
+      st.bg=bgs.value;st.bc=bgc.value;st.ab=+abs.value;st.ac=+acs.value;
+      rows.forEach(function(r){r.it.v=r.ta.value;if(r.fd()&&FO[r.fs.value])r.it.f=FO[r.fs.value];if(r.cd())r.it.c=r.ci.value})}
+    async function build(){
+      collect();var c0=null;
+      try{c0=window.__edGet();var blob=await T(window.__edRender(st,f.fmt,f.sc),25000);if(!blob||blob==='timeout')throw new Error('timeout');return blob}
+      finally{try{if(c0)await T(window.__edSet(c0),8000)}catch(e){}}}
+    pv.onclick=async function(){pv.disabled=ok.disabled=true;msg.textContent='ກຳລັງສ້າງຕົວຢ່າງ...';
+      try{var b=await build();var u=URL.createObjectURL(b);if(preview.dataset.u)URL.revokeObjectURL(preview.dataset.u);preview.dataset.u=u;preview.src=u;msg.textContent=''}catch(e){msg.textContent='ສ້າງຕົວຢ່າງບໍ່ສຳເລັດ'}
+      pv.disabled=ok.disabled=false};
+    ok.onclick=async function(){pv.disabled=ok.disabled=true;msg.textContent='ກຳລັງສ້າງຮູບໃໝ່...';
+      try{var blob=await build();
+        URL.revokeObjectURL(f.url);f.blob=blob;f.url=URL.createObjectURL(blob);f.st=JSON.parse(JSON.stringify(st));im.src=f.url;fl[i]=new File([blob],f.name,{type:blob.type});
+        if(designs[f.no]||done[f.no]){designs[f.no]=f.st;persist()}
+        if(preview.dataset.u)URL.revokeObjectURL(preview.dataset.u);ov.remove()}
+      catch(e){msg.textContent='ສ້າງຮູບໃໝ່ບໍ່ສຳເລັດ — ລອງອີກຄັ້ງ';pv.disabled=ok.disabled=false}};
+    bx.appendChild(row);ov.appendChild(bx);document.body.appendChild(ov)}
   var busy=false;
   function T(p,ms){return Promise.race([p,new Promise(function(r){setTimeout(function(){r('timeout')},ms)})])}
   var CT=null;function crc(u){if(!CT){CT=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CT[n]=c>>>0}}var c2=0xFFFFFFFF;for(var i=0;i<u.length;i++)c2=CT[(c2^u[i])&255]^(c2>>>8);return(c2^0xFFFFFFFF)>>>0}
