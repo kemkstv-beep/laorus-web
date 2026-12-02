@@ -133,7 +133,11 @@ function editM(i){const m=S.mem[i],b=prompt("แก้ไขรายละเ�
 const PROV={openai:["OpenAI","✳","https://platform.openai.com/api-keys"],gemini:["Google Gemini","✦","https://aistudio.google.com/apikey"],groq:["Groq","⚡","https://console.groq.com/keys"],cloudflare:["Cloudflare Workers AI","☁","https://dash.cloudflare.com/profile/api-tokens"]};
 const KEYS={},MODELS={},KK="kstv_keys_v1";
 const BADM=/tts|image|imagen|veo|embed|aqa|audio|live|native|robotics|computer-use|learnlm|gemma-3n|transcribe|whisper|moderation|realtime|guard/i;
-function goodM(p,l){const a=(l||[]).filter(x=>!BADM.test(x));if(p!=="gemini")return a;const sc=x=>(/^gemini-(\d+(\.\d+)?)-flash(-lite)?$/.test(x)?0:/flash/.test(x)&&!/preview|exp/.test(x)?1:/pro/.test(x)&&!/preview|exp/.test(x)?2:3);return a.slice().sort((x,y)=>sc(x)-sc(y)||(y>x?1:-1))}
+function goodM(p,l){let a=(l||[]).filter(x=>!BADM.test(x));
+if(p==="openai")a=a.filter(x=>!/codex|instruct|-pro\b|deep-research|davinci|babbage|^o\d(-pro)?$|chatgpt-image/i.test(x));
+if(p==="groq")a=a.filter(x=>!/orpheus|safeguard|prompt-guard/i.test(x));
+const pref={openai:[/^gpt-4\.1-mini$/,/^gpt-4o-mini$/,/^gpt-5(\.\d)?-mini$/,/^gpt-4\.1$/,/^gpt-4o$/],groq:[/llama-3\.3-70b-versatile/,/llama-3\.1-8b-instant/,/llama-4/,/gpt-oss/],gemini:[/^gemini-\d(\.\d)?-flash$/,/^gemini-\d(\.\d)?-flash-lite$/,/^gemini-\d(\.\d)?-pro$/],cloudflare:[/llama-3\.3-70b/,/llama-3\.1-8b-instruct$/,/llama-4/,/gpt-oss/]}[p]||[];
+const sc=x=>{const k=pref.findIndex(r=>r.test(x));return k<0?99:k};return a.slice().sort((x,y)=>sc(x)-sc(y)||(x>y?1:-1))}
 function saveKeys(){try{localStorage.setItem(KK,JSON.stringify({k:KEYS,m:MODELS}))}catch(e){}}
 (function(){try{const d=JSON.parse(localStorage.getItem(KK)||"null");if(d&&d.k)for(const p in d.k)if(PROV[p]&&d.k[p]){KEYS[p]=d.k[p];MODELS[p]=goodM(p,(d.m&&d.m[p])||[])}}catch(e){}})();
 async function jf(u,o){const r=await fetch(u,o),t=await r.text();let d;try{d=JSON.parse(t)}catch(e){}if(!r.ok)throw Error(String(d?.error?.message||d?.error||d?.errors?.[0]?.message||t||r.statusText).slice(0,220));return d}
@@ -234,6 +238,6 @@ $("recent").innerHTML=S.tasks.slice(0,4).map(row).join("")||"ยังไม่�
 $("tl").innerHTML=S.tasks.map(t=>`<div class="it"><div class="d"><b>${esc(t.title)}</b><br><small>${esc(byId(t.agent)?.[1]||"")} • ${esc(t.pri)}</small>${t.steps?.length?`<br><small>${t.steps.map(esc).join(" → ")}</small>`:""}${t.plan?`<pre>${esc(t.plan)}</pre>`:""}${rowsView(t)}</div><span class="pl">${esc(t.status)}</span>${btns(t)}</div>`).join("")||"ยังไม่มีงาน";
 $("mh").innerHTML=S.meets.slice(0,5).map(m=>`<div class="it"><div class="d">${esc(m.agenda)}<br><small>${new Date(m.at).toLocaleString()}</small></div></div>`).join("");
 $("fh").innerHTML=S.files.map((f,i)=>`<div class="it"><div class="d">${esc(f.n)}<br><small>${esc(f.at)}</small></div><button onclick="reuse(${i})">เปิด</button></div>`).join("")||"ยังไม่มีไฟล์";rMem()}
-function init(){if(BADM.test(S.cfg.model||"")){const l=MODELS[S.cfg.provider]||[];S.cfg.model=l[0]||"";save()}renderAI();$("pd").checked=!!S.cfg.paid;$("ra").checked=S.cfg.approval!==false;$("bg").value=S.cfg.budget??5;$("ow").value=S.owner||"";$("sum").textContent=S.lastSum||"ยังไม่มีสรุป";$("al").textContent=S.logs.join("\n");applyStop();home();if(S.stopped)A.forEach(a=>setSt(a[0],"stopped","Stopped",1));render()}
+function init(){{const l=MODELS[S.cfg.provider]||[];if(l.length&&!l.includes(S.cfg.model)){S.cfg.model=l[0];save()}else if(BADM.test(S.cfg.model||"")){S.cfg.model=l[0]||"";save()}}renderAI();$("pd").checked=!!S.cfg.paid;$("ra").checked=S.cfg.approval!==false;$("bg").value=S.cfg.budget??5;$("ow").value=S.owner||"";$("sum").textContent=S.lastSum||"ยังไม่มีสรุป";$("al").textContent=S.logs.join("\n");applyStop();home();if(S.stopped)A.forEach(a=>setSt(a[0],"stopped","Stopped",1));render()}
 init();show((location.hash||"#dash").slice(1).match(/^(dash|office|mgr|tsk|met|fil|stu|mem|ai|bk|sec)$/)?location.hash.slice(1):"dash");window.scrollTo(0,0);if(!S.logs.length)log("KSTV AI OFFICE Unified เริ่มทำงาน");
 </script></body></html>
