@@ -692,7 +692,7 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     function fontChange(){if(sel&&sel.k){sel.f=FONTS[this.value];if($('edfont'))$('edfont').value=this.value;draw();return}reFont()}
     $('edtfont').onchange=$('edlfont').onchange=fontChange;
     /* LaoRus brand at bottom, editable + deletable */
-    function brand(){return{t:'txt',k:1,b:1,d:1,v:'LaoRus',f:SANS,c:ink(),x:W/2,y:H*.955,s:W*.04,r:0}}
+    function brand(nm){return{t:'txt',k:1,b:1,d:1,v:nm||'LaoRus',f:SANS,c:ink(),x:W/2,y:H*.955,s:W*.04,r:0}}
     items.push(brand());
     $('edbrand').onclick=function(){if(items.some(function(i){return i.b}))return;add(brand())};
     $('eddel').onclick=function(){items=items.filter(function(i){return i!==sel});sel=null;ui();draw()};
@@ -724,7 +724,7 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
       items:items.map(function(it){var o=cp(it);if(it.t==='img'){var c=document.createElement('canvas');c.width=it.img.naturalWidth||it.img.width;c.height=it.img.naturalHeight||it.img.height;c.getContext('2d').drawImage(it.img,0,0);o.img=null;o.src=c.toDataURL(c.width*c.height>1500000?'image/jpeg':'image/png',.88)}return o})}}
     async function setState(st){
       try{if(window.__lrBg){await window.__lrBg.ready();window.__lrBg.fill(st)}}catch(e){}
-      if(st.lines){items=[];sel=null;W=1080;H=1350;size();$('edw').value=W;$('edh').value=H;$('edratio').value='1080x1350';$('edbg').value=(st.bg&&(BG[st.bg]||st.bg==='color'))?st.bg:'green';if(st.bc)$('edbc').value=st.bc;$('edborder').checked=true;$('edfr').checked=true;fr={x:108,y:486,w:864,h:675};ChalkArt.b=ChalkArt.c=-1;boardFrom(st.lines,st.kinds);return}
+      if(st.lines){items=[];sel=null;W=1080;H=1350;size();$('edw').value=W;$('edh').value=H;$('edratio').value='1080x1350';$('edbg').value=(st.bg&&(BG[st.bg]||st.bg==='color'))?st.bg:'green';if(st.bc)$('edbc').value=st.bc;$('edborder').checked=true;$('edfr').checked=true;fr={x:108,y:486,w:864,h:675};ChalkArt.b=(st.ab==null?-1:st.ab);ChalkArt.c=(st.ac==null?-1:st.ac);$('edab').value=ChalkArt.b;$('edac').value=ChalkArt.c;boardFrom(st.lines,st.kinds);if(st.brand){items=items.filter(function(i){return!i.b});items.push(brand(st.brand))}return}
       W=st.W;H=st.H;size();$('edw').value=W;$('edh').value=H;var rv=W+'x'+H,ro=$('edratio');ro.value=Array.prototype.some.call(ro.options,function(o){return o.value===rv})?rv:'custom';
       $('edbg').value=st.bg;$('edbc').value=st.bc;$('edborder').checked=st.bd;$('edfr').checked=st.fo;fr=cp(st.fr);
       ChalkArt.b=st.ab;ChalkArt.c=st.ac;$('edab').value=st.ab;$('edac').value=st.ac;
@@ -1101,6 +1101,11 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
       nb('A−','ຫຍໍ້',function(){it.s=Math.max(8,it.s*.92)});nb('A+','ຂະຫຍາຍ',function(){it.s=it.s*1.08});
       box.appendChild(ta);box.appendChild(r2);box.appendChild(r3);bx.appendChild(box);rows.push({it:it,ta:ta,fs:fs,ci:ci,cd:function(){return cdirty},fd:function(){return fdirty},setC:function(v){ci.value=v;cdirty=true}})});
     bgs.onchange=function(){bgc.style.display=bgs.value==='color'?'':'none';var b=BGM[bgs.value];if(b&&b[2]&&confirm('ປ່ຽນສີຕົວໜັງສືໃຫ້ເຂົ້າກັບພື້ນຫຼັງນີ້ນຳບໍ?'))rows.forEach(function(r){r.setC(b[2])})};
+    var brl=el('label');brl.style.cssText='display:flex;gap:8px;align-items:center;font-size:14px;line-height:1.8;flex-wrap:wrap';
+    var brc=document.createElement('input');brc.type='checkbox';var bri=document.createElement('input');bri.type='text';bri.style.cssText='flex:1;min-width:120px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--mono);color:var(--fg);padding:4px 8px;font:600 14px/1.8 system-ui,sans-serif';
+    var b0=(st.items||[]).filter(function(it){return it&&it.b})[0];
+    brc.checked=!st.nobrand;bri.value=st.brand||(b0&&b0.v)||'LaoRus';
+    brl.appendChild(brc);brl.appendChild(document.createTextNode('✔ ສະແດງຊື່ເພຈ (ລຸ່ມສຸດຂອງຮູບ)'));brl.appendChild(bri);bx.appendChild(brl);
     var msg=el('div',null,'');msg.style.cssText='font-size:13px;line-height:1.8;color:var(--muted)';bx.appendChild(msg);
     var row=el('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
     function bt(t,pri){var b=el('button',null,t);b.type='button';b.style.cssText='flex:1;min-width:110px;min-height:44px;border-radius:8px;border:'+(pri?'0':'1px solid var(--line)')+';background:'+(pri?'var(--accent)':'var(--mono)')+';color:'+(pri?'var(--accent-fg)':'var(--fg)')+';font:600 14px/1.8 "Noto Sans Lao","Noto Sans Lao Looped","Noto Serif Lao",system-ui,sans-serif;cursor:pointer';row.appendChild(b);return b}
@@ -1108,6 +1113,9 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     no.onclick=function(){ov.remove()};
     function collect(){
       st.bg=bgs.value;st.bc=bgc.value;st.ab=+abs.value;st.ac=+acs.value;
+      var bn=(bri.value||'').trim()||'LaoRus';
+      if(brc.checked){delete st.nobrand;var w=withBrand(st,bn);if(st.lines)st.brand=bn;else st.items=w.items}
+      else{st.nobrand=1;delete st.brand;if(st.items)st.items=st.items.filter(function(it){return!(it&&it.b)})}
       rows.forEach(function(r){r.it.v=r.ta.value;if(r.fd()&&FO[r.fs.value])r.it.f=FO[r.fs.value];if(r.cd())r.it.c=r.ci.value})}
     async function build(){
       collect();var c0=null;
@@ -1149,22 +1157,40 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
   function dimmed(r){if(dimCache[r.id])return Promise.resolve(dimCache[r.id]);
     return new Promise(function(res){var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;var g=c.getContext('2d');g.drawImage(im,0,0);g.fillStyle='rgba(0,0,0,.42)';g.fillRect(0,0,c.width,c.height);
       dimCache[r.id]={src:c.toDataURL('image/jpeg',.85),w:c.width,h:c.height};res(dimCache[r.id])};im.onerror=function(){res(null)};im.src=r.src})}
-  async function varyState(st,pick){
-    var p=pick();
+  function makeArt(art,ill){
+    var NB=(window.ChalkArt&&ChalkArt.NB)||0,NC=(window.ChalkArt&&ChalkArt.NC)||0,db=[],dc=[],lb=-9,lc=-9;
+    function nx(d,n,last){if(!d.length){for(var i=0;i<n;i++)d.push(i);d=shuffle(d);if(d.length>1&&d[0]===last){var t=d[0];d[0]=d[d.length-1];d[d.length-1]=t}}return d}
+    return function(){var o={ab:-1,ac:-1};
+      if(art&&NB){db=nx(db,NB,lb);lb=db.shift();o.ab=lb}
+      if(ill&&NC){dc=nx(dc,NC,lc);lc=dc.shift();o.ac=lc}
+      return o}}
+  function withBrand(st,name){
+    if(!name)return st;
+    if(st.lines){var l=JSON.parse(JSON.stringify(st));l.brand=name;return l}
+    var c=JSON.parse(JSON.stringify(st)),B=window.__edBG||{},hasImg=(c.items||[]).some(function(it){return it&&it.bgfill}),
+        col=hasImg?'#ffffff':(c.bg==='color'?'#f4f6ee':((B[c.bg]||B.green||[])[2]||'#f4f6ee')),old=(c.items||[]).filter(function(it){return it&&it.b})[0];
+    c.items=(c.items||[]).filter(function(it){return !(it&&it.b)});
+    c.items.push({t:'txt',k:1,b:1,d:1,v:name,f:(window.__edFonts||{}).sans||'sans-serif',c:col,x:old?old.x:c.W/2,y:old?old.y:c.H*.955,s:old?old.s:c.W*.04,r:0});
+    return c}
+  async function varyState(st,pick,art){
     var isLines=!!st.lines,custom=!isLines&&((st.bg&&st.bg!=='green')||(st.items||[]).some(function(it){return it&&it.bgfill})||st.ab>=0||st.ac>=0);
     if(custom)return st;
-    if(p.k){
-      if(isLines)return{lines:st.lines,kinds:st.kinds,bg:p.k};
-      var c=JSON.parse(JSON.stringify(st)),old=(window.__edBG.green||[])[2],nw=window.__edBG[p.k][2];c.bg=p.k;
-      (c.items||[]).forEach(function(it){if(it&&it.t==='txt'&&(!it.c||it.c===old))it.c=nw});return c}
-    var d=await dimmed(p.lib);if(!d)return st;
-    var f=isLines?(await T(window.__edSet(st),8000),window.__edGet()):JSON.parse(JSON.stringify(st));
-    var k=Math.max(f.W/d.w,f.H/d.h);f.items=(f.items||[]).filter(function(it){return !(it&&it.bgfill)});
-    f.items.unshift({t:'img',bgfill:1,src:d.src,img:null,x:f.W/2,y:f.H/2,w:d.w*k,h:d.h*k,r:0,fi:0});
-    (f.items||[]).forEach(function(it){if(it&&it.t==='txt'&&!it.b)it.c='#ffffff'});return f}
+    var p=pick?pick():null,A=art?art():null,r=st;
+    if(p&&p.k){
+      if(isLines)r={lines:st.lines,kinds:st.kinds,bg:p.k};
+      else{r=JSON.parse(JSON.stringify(st));var old=(window.__edBG.green||[])[2],nw=window.__edBG[p.k][2];r.bg=p.k;
+        (r.items||[]).forEach(function(it){if(it&&it.t==='txt'&&(!it.c||it.c===old))it.c=nw})}}
+    else if(p&&p.lib){
+      var d=await dimmed(p.lib);
+      if(d){var f=isLines?(await T(window.__edSet(st),8000),window.__edGet()):JSON.parse(JSON.stringify(st));
+        var k=Math.max(f.W/d.w,f.H/d.h);f.items=(f.items||[]).filter(function(it){return !(it&&it.bgfill)});
+        f.items.unshift({t:'img',bgfill:1,src:d.src,img:null,x:f.W/2,y:f.H/2,w:d.w*k,h:d.h*k,r:0,fi:0});
+        (f.items||[]).forEach(function(it){if(it&&it.t==='txt'&&!it.b)it.c='#ffffff'});r=f}}
+    if(A&&(A.ab>=0||A.ac>=0)){if(r===st){r=isLines?{lines:st.lines,kinds:st.kinds}:JSON.parse(JSON.stringify(st))}r.ab=A.ab;r.ac=A.ac}
+    return r}
   function lineState(d){var ls=[],ks=[];[[d.ru,'t'],[d.pron,'p'],[d.mean,'m'],[d.note,'m']].forEach(function(p){if(p[0]){ls.push(p[0]);ks.push(p[1])}});return{lines:ls,kinds:ks}}
-  async function exportList(list,auto){if(busy){say('ກຳລັງສ້າງຢູ່...');return}busy=true;
-    var pick=auto?makePicker(auto==='lib'):null;
+  async function exportList(list,auto,opts){if(busy){say('ກຳລັງສ້າງຢູ່...');return}busy=true;opts=opts||{};
+    var pick=auto?makePicker(auto==='lib'):null,art=(opts.art||opts.ill)?makeArt(opts.art,opts.ill):null;
     var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px';
     var bx=el('div');bx.style.cssText='background:var(--surface);color:var(--fg);padding:18px;border-radius:12px;width:100%;max-width:340px;text-align:center';
     var tx=el('div',null,'ກຳລັງສ້າງ...'),bar=el('div'),fill=el('div');bar.style.cssText='height:8px;background:var(--mono);border-radius:4px;margin:12px 0;overflow:hidden';fill.style.cssText='height:100%;width:0;background:var(--accent)';bar.appendChild(fill);
@@ -1174,7 +1200,8 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     try{var fmt=document.getElementById('edfmt').value,sc=+document.getElementById('edscale').value;cur0=window.__edGet();
       for(var i=0;i<list.length&&!stop;i++){var d=list[i];tx.textContent='ກຳລັງສ້າງ '+(i+1)+' / '+list.length;fill.style.width=(i/list.length*100)+'%';
         try{var st=d.st||designs[d.no]||lineState(d);
-          if(pick)st=await varyState(st,pick);
+          if(pick||art)st=await varyState(st,pick,art);
+          if(opts.brand&&!st.nobrand)st=withBrand(st,opts.brand);
           var blob=await T(window.__edRender(st,fmt,sc),20000);
           if(blob&&blob!=='timeout'){files.push({name:'chalk-card-'+String(d.no).padStart(3,'0')+'.'+fmt,blob:blob,url:URL.createObjectURL(blob),st:st,no:d.no,fmt:fmt,sc:sc})}else fail++}
         catch(e){fail++}
@@ -1896,10 +1923,15 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     try{ac.checked=localStorage.getItem('lr-autobg')!=='0';lc.checked=libN>0&&localStorage.getItem('lr-autobglib')==='1'}catch(e){ac.checked=true}
     abx.appendChild(ac);abx.appendChild(document.createTextNode('🎲 ພື້ນຫຼັງສະຫຼັບອັດຕະໂນມັດ (ສີຕ່າງກັນ ບໍ່ຊ້ຳ)'));
     lc.disabled=!libN;lbx.appendChild(lc);lbx.appendChild(document.createTextNode('🖼 ປົນຮູບຈາກຄັງຮູບຂອງຂ້ອຍນຳ ('+libN+')'));
-    c.appendChild(abx);c.appendChild(lbx);
+    var arx=el('label');arx.style.cssText=abx.style.cssText;var arc=document.createElement('input');arc.type='checkbox';
+    var brx=el('label');brx.style.cssText=abx.style.cssText;var brk=document.createElement('input');brk.type='checkbox';
+    try{arc.checked=localStorage.getItem('lr-autoart')!=='0';brk.checked=localStorage.getItem('lr-brand')!=='0'}catch(e){arc.checked=brk.checked=true}
+    arx.appendChild(arc);arx.appendChild(document.createTextNode('✨ ຂອບ/ລວດລາຍສະຫຼັບອັດຕະໂນມັດ (ບໍ່ຊ້ຳ)'));
+    brx.appendChild(brk);brx.appendChild(document.createTextNode('✔ ສະແດງຊື່ເພຈ "LaoRus" ລຸ່ມສຸດທຸກຮູບ'));
+    c.appendChild(abx);c.appendChild(lbx);c.appendChild(arx);c.appendChild(brx);
     opts.forEach(function(p){var b=el('button','copy',p[0]+'  ('+p[1].length+')');b.type='button';b.style.textAlign='left';
       if(!p[1].length)b.disabled=true;
-      b.onclick=function(){if(p[1].length>40&&!confirm('ຈະສ້າງ '+p[1].length+' ຮູບ ອາດໃຊ້ເວລາ. ດຳເນີນການ?'))return;try{localStorage.setItem('lr-autobg',ac.checked?'1':'0');localStorage.setItem('lr-autobglib',lc.checked?'1':'0')}catch(e){}o.remove();exportList(p[1],ac.checked?(lc.checked&&libN?'lib':'col'):false)};c.appendChild(b)});
+      b.onclick=function(){if(p[1].length>40&&!confirm('ຈະສ້າງ '+p[1].length+' ຮູບ ອາດໃຊ້ເວລາ. ດຳເນີນການ?'))return;try{localStorage.setItem('lr-autobg',ac.checked?'1':'0');localStorage.setItem('lr-autobglib',lc.checked?'1':'0');localStorage.setItem('lr-autoart',arc.checked?'1':'0');localStorage.setItem('lr-brand',brk.checked?'1':'0')}catch(e){}o.remove();exportList(p[1],ac.checked?(lc.checked&&libN?'lib':'col'):false,{art:arc.checked,ill:arc.checked,brand:brk.checked?'LaoRus':''})};c.appendChild(b)});
     var vbtn=el('button','copy','🎬 ສ້າງວິດີໂອ ຈາກທີ່ກົດ "ເຮັດແລ້ວ"  ('+doneList().length+')');vbtn.type='button';vbtn.style.textAlign='left';
     if(!doneList().length)vbtn.disabled=true;
     vbtn.onclick=function(){o.remove();openVideo(doneList())};c.appendChild(vbtn);
