@@ -171,8 +171,8 @@ async function bjob(a){if(!guard())return;try{const p=$("bpj").value;if(!p)throw
 let mid=null;async function bmeet(s){if(!guard())return;try{if(s)mid=(await api("/api/meeting",{method:"POST",body:JSON.stringify({title:"Team Meeting"})})).meeting.id;else await api("/api/meeting/end",{method:"POST",body:JSON.stringify({meetingId:mid})})}catch(e){alert(e.message)}}
 /* ---------- Studio lesson pipeline ---------- */
 const CYR=/[\u0400-\u04FF]/,nk=s=>String(s||"").toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9\u0E80-\u0EFF]+/g," ").trim();
-function stuLoad(){const f=$("sf");if(f.dataset.l)return;f.dataset.l=1;f.onload=()=>{f.style.display="block";$("sfm").style.display="none"};f.srcdoc=STUDIO_SRC}
-function stuReload(){const f=$("sf");f.style.display="none";$("sfm").style.display="";$("sfm").textContent="กำลังโหลด…";delete f.dataset.l;f.removeAttribute("srcdoc");stuLoad()}
+function stuLoad(){const f=$("sf");if(f.dataset.l)return;f.dataset.l=1;f.onload=()=>{f.style.display="block";$("sfm").style.display="none"};f.src="studio.html"}
+function stuReload(){const f=$("sf");f.style.display="none";$("sfm").style.display="";$("sfm").textContent="กำลังโหลด…";delete f.dataset.l;f.removeAttribute("src");stuLoad()}
 function parseJ(t){t=String(t||"").replace(/```json|```/g,"");const a=t.indexOf("["),b=t.lastIndexOf("]");if(a<0||b<a)throw Error("AI ไม่ได้ตอบเป็น JSON");return JSON.parse(t.slice(a,b+1))}
 async function mkLesson(){if(!guard())return;const t=$("sj").value.trim(),n=+$("sn").value||10;if(!t)return alert("กรุณาใส่หัวข้อบทเรียน");const sp=$("sp");
 try{sp.textContent="🔎 Researcher กำลังร่างประโยครัสเซีย…";work("researcher","ค้นคว้า");
