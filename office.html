@@ -42,7 +42,7 @@ iframe{width:100%;height:300px;border:1px solid var(--ln);border-radius:10px;bac
 
 <section class="v" id="fil"><div class="pn"><h2>📁 ศูนย์ผลิตไฟล์</h2><div class="row"><select id="fs" class="f" style="max-width:170px"><option value="tasks">จากงานทั้งหมด</option><option value="mem">จากความจำ</option><option value="meet">จากสรุปประชุม</option><option value="blank">ว่าง</option></select><select id="ft" class="f" style="max-width:120px"><option>txt</option><option>md</option><option>html</option><option>json</option><option>csv</option></select><button onclick="gen()">สร้างเนื้อหา</button></div><input id="fn" class="f" value="kstv-output"><textarea id="fb" class="f" style="min-height:160px"></textarea><button class="pr" onclick="dl()">ดาวน์โหลด</button><button onclick="prev()">ดูตัวอย่าง</button><iframe id="pv" sandbox style="display:none"></iframe><h2 style="margin-top:14px">ประวัติไฟล์</h2><div id="fh"></div></div></section>
 
-<section class="v" id="stu"><div class="pn"><h2>📚 LaoRus Studio — สั่งทีมผลิตบทเรียน</h2><p class="m">Researcher ร่างประโยครัสเซีย → Writer เติมคำอ่านลาว/ความหมายลาว → ส่งเข้าแท็บ “งาน” รอเจ้าของตรวจและอนุมัติ → จึงนำเข้า Studio ได้ (AI แปล/ถอดเสียงผิดได้ ต้องตรวจก่อนเสมอ)</p><input id="sj" class="f" placeholder="หัวข้อบทเรียน เช่น ทักทาย, ซื้อของที่ตลาด, ถามทาง"><div class="row"><select id="sn" class="f" style="max-width:130px"><option>5</option><option selected>10</option><option>15</option><option>20</option></select><span class="m">ประโยค</span><button class="pr" onclick="mkLesson()">🚀 สั่งทีมผลิตบทเรียน</button></div><div id="sp" class="m"></div></div>
+<section class="v" id="stu"><div class="pn"><h2>📚 LaoRus Studio — สั่งทีมผลิตบทเรียน</h2><p class="m">Researcher ร่างประโยครัสเซีย → Writer เติมคำอ่านลาว/ความหมายลาว → ส่งเข้าแท็บ “งาน” รอเจ้าของตรวจและอนุมัติ → จึงนำเข้า Studio ได้ (AI แปล/ถอดเสียงผิดได้ ต้องตรวจก่อนเสมอ)</p><input id="sj" class="f" placeholder="หัวข้อบทเรียน เช่น ทักทาย, ซื้อของที่ตลาด, ถามทาง"><div class="row"><select id="sn" class="f" style="max-width:130px"><option>5</option><option selected>10</option><option>15</option><option>20</option></select><span class="m">ประโยค</span><label class="m" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="tm" checked> 🤝 ให้ AI ทุกตัวที่เชื่อมไว้ช่วยกัน (แบ่งโควต้า)</label><button class="pr" onclick="mkLesson()">🚀 สั่งทีมผลิตบทเรียน</button></div><div id="sp" class="m"></div></div>
 <div class="pn"><h2>🖼️ Visual QA — ภาพต้องอ่านชัด ตกแต่งพอดี</h2><p class="m">ขั้น 1: ให้ Designer ร่างพรอมต์ภาพตามเกณฑ์ → สร้างภาพด้วยเครื่องมือของคุณ → ขั้น 2: อัปโหลดภาพให้ Visual QA ตรวจ (ต้องใช้ AI หลักที่รองรับภาพ: OpenAI / Gemini / Groq)<br>💡 โมเดลสร้างภาพมักเขียนอักษรซีริลลิกเพี้ยน — ทางที่ปลอดภัยกว่าคือสร้างภาพพื้นหลังที่เว้นที่ว่าง แล้วใส่ข้อความใน Studio</p>
 <input id="vqr" class="f" placeholder="ประโยครัสเซียที่จะอยู่ในภาพ เช่น Здравствуйте!"><input id="vqm" class="f" placeholder="ความหมายลาว (ไม่บังคับ)"><button class="pr" onclick="vqPrompt()">🎨 ร่างพรอมต์ภาพ</button><pre id="vqp">ยังไม่มีพรอมต์</pre>
 <hr style="border:0;border-top:1px solid var(--ln);margin:12px 0"><div class="row"><input id="vqf" type="file" accept="image/*" class="f" style="max-width:260px"><input id="vqt" class="f" style="flex:1;min-width:180px" placeholder="ข้อความที่ต้องเห็นในภาพ"><button class="pr" onclick="vqCheck()">🔍 ตรวจภาพ</button></div><pre id="vqo">ยังไม่มีผลตรวจ</pre></div>
@@ -196,13 +196,35 @@ const CYR=/[\u0400-\u04FF]/,nk=s=>String(s||"").toLowerCase().replace(/ё/g,"е"
 function stuLoad(){const f=$("sf");if(f.dataset.l)return;f.dataset.l=1;f.onload=()=>{f.style.display="block";$("sfm").style.display="none"};f.src="studio.html"}
 function stuReload(){const f=$("sf");f.style.display="none";$("sfm").style.display="";$("sfm").textContent="กำลังโหลด…";delete f.dataset.l;f.removeAttribute("src");stuLoad()}
 function parseJ(t){t=String(t||"").replace(/```json|```/g,"");const a=t.indexOf("["),b=t.lastIndexOf("]");if(a<0||b<a)throw Error("AI ไม่ได้ตอบเป็น JSON");return JSON.parse(t.slice(a,b+1))}
+/* ---------- team mode: all connected AIs share one job ---------- */
+function teamProvs(){return Object.keys(KEYS).filter(p=>(MODELS[p]||[]).length)}
+function modelFor(p){return(p===S.cfg.provider&&S.cfg.model&&(MODELS[p]||[]).includes(S.cfg.model))?S.cfg.model:MODELS[p][0]}
+async function callP(p,text,sys){const ms=[modelFor(p)].concat((MODELS[p]||[]).filter(x=>x!==modelFor(p))).slice(0,4);let err;
+for(const m of ms){try{return await chat(p,KEYS[p],m,text,sys)}catch(e){err=e;if(!/no longer available|not found|deprecat|does not exist|unavailable to new|not supported|retired|decommission/i.test(e.message))throw e}}throw err}
+/* shared queue: every provider pulls the next chunk, so quota is spread and a failing provider's chunk is retried by another */
+async function teamRun(chunks,mk,onProg){const provs=teamProvs(),res=new Array(chunks.length),q=chunks.map((c,i)=>({i,c,tries:0,bad:[]})),stat={},dead={};let done=0,lastErr="";
+provs.forEach(p=>stat[p]=0);
+await Promise.all(provs.map(async p=>{while(!dead[p]){const j=q.findIndex(x=>!x.bad.includes(p));if(j<0)return;const it=q.splice(j,1)[0];
+try{const [text,sys]=mk(it.c,it.i,chunks.length);res[it.i]=await callP(p,text,sys);stat[p]++;done++;onProg&&onProg(done,chunks.length,stat)}
+catch(e){lastErr=e.message;it.bad.push(p);it.tries++;if(/credit|quota|billing|insufficient|rate.?limit|429|exceed|exhaust|unauthor|invalid.*key|permission/i.test(e.message)){dead[p]=1;log("ทีมช่วยกัน: "+PROV[p][0]+" หยุด ("+e.message.slice(0,80)+")")}
+if(it.tries<provs.length)q.push(it)}}}));
+if(res.some(x=>x==null))throw Error("ทำไม่ครบทุกส่วน: "+(lastErr||"ไม่มี AI ที่ใช้ได้"));return{res,stat}}
+function statTxt(stat){return Object.keys(stat).map(p=>PROV[p][0]+" "+stat[p]).join(" • ")}
 async function mkLesson(){if(!guard("researcher")||!guard("writer"))return;const t=$("sj").value.trim(),n=+$("sn").value||10;if(!t)return alert("กรุณาใส่หัวข้อบทเรียน");const sp=$("sp");
 try{sp.textContent="🔎 Researcher กำลังร่างประโยครัสเซีย…";work("researcher","ค้นคว้า");
-const r1=await ask("หัวข้อ: "+t+"\nจำนวน: "+n,"คุณคือ Researcher สอนภาษารัสเซียให้คนลาวระดับเริ่มต้น ตอบเป็น JSON array ของสตริงเท่านั้น (ไม่มีข้อความอื่น) เป็นประโยครัสเซียสั้นๆ ที่ใช้จริงและถูกต้องตามหลักภาษา ตรงหัวข้อ ไม่ซ้ำกัน ตามจำนวนที่ขอ");
+const TM=$("tm")&&$("tm").checked&&teamProvs().length>1;let r1,r2;
+if(TM){if(!S.cfg.paid){alert("ปิดการเรียก API ที่มีค่าใช้จ่ายอยู่ — เปิดที่แท็บ “เชื่อม AI” ก่อน");show("ai");sp.textContent="";return}
+if(S.cfg.approval&&!confirm("ให้ AI "+teamProvs().map(p=>PROV[p][0]).join(" + ")+" ช่วยกันทำ ? อาจมีค่าใช้จ่าย"))return;
+const P=teamProvs(),per=Math.ceil(n/P.length)+2,SYS1="คุณคือ Researcher สอนภาษารัสเซียให้คนลาวระดับเริ่มต้น ตอบเป็น JSON array ของสตริงเท่านั้น (ไม่มีข้อความอื่น) เป็นประโยครัสเซียสั้นๆ ที่ใช้จริงและถูกต้องตามหลักภาษา ตรงหัวข้อ ไม่ซ้ำกัน ตามจำนวนที่ขอ";
+const t1=await teamRun(P.map((_,i)=>i),(c,i,k)=>["หัวข้อ: "+t+"\nจำนวน: "+per+"\nคุณรับผิดชอบส่วนที่ "+(i+1)+" จาก "+k+" — เน้นมุม/สถานการณ์ย่อยที่ต่างจากส่วนอื่น เพื่อไม่ให้ประโยคซ้ำกัน",SYS1],(d,k,st)=>{sp.textContent="🤝 ร่างประโยค "+d+"/"+k+" • "+statTxt(st)});
+r1=JSON.stringify(t1.res.flatMap(x=>parseJ(x)))}
+else r1=await ask("หัวข้อ: "+t+"\nจำนวน: "+n,"คุณคือ Researcher สอนภาษารัสเซียให้คนลาวระดับเริ่มต้น ตอบเป็น JSON array ของสตริงเท่านั้น (ไม่มีข้อความอื่น) เป็นประโยครัสเซียสั้นๆ ที่ใช้จริงและถูกต้องตามหลักภาษา ตรงหัวข้อ ไม่ซ้ำกัน ตามจำนวนที่ขอ");
 if(!r1){sp.textContent="ยกเลิก";return}
 const ru=[...new Set(parseJ(r1).map(x=>String(x).trim()).filter(x=>CYR.test(x)&&x.length<=300))].slice(0,n);if(!ru.length)throw Error("Researcher ไม่ได้คืนประโยครัสเซียที่ใช้ได้");
 sp.textContent="✍️ Writer กำลังเติมคำอ่านลาวและความหมาย…";work("writer","เขียนบทเรียน");
-const r2=await ask(JSON.stringify(ru),"คุณคือ Writer ผู้สอนภาษารัสเซียให้คนลาว รับ JSON array ของประโยครัสเซีย คืน JSON array ของออบเจกต์ {\"ru\":\"ประโยคเดิมห้ามแก้\",\"pron\":\"ถอดเสียงอ่านเป็นอักษรลาว\",\"mean\":\"ความหมายเป็นภาษาลาว\"} ตามลำดับเดิม ตอบ JSON เท่านั้น");
+if(TM){const SYS2="คุณคือ Writer ผู้สอนภาษารัสเซียให้คนลาว รับ JSON array ของประโยครัสเซีย คืน JSON array ของออบเจกต์ {\"ru\":\"ประโยคเดิมห้ามแก้\",\"pron\":\"ถอดเสียงอ่านเป็นอักษรลาว\",\"mean\":\"ความหมายเป็นภาษาลาว\"} ตามลำดับเดิม ตอบ JSON เท่านั้น",cs=[];for(let i=0;i<ru.length;i+=6)cs.push(ru.slice(i,i+6));
+const t2=await teamRun(cs,c=>[JSON.stringify(c),SYS2],(d,k,st)=>{sp.textContent="🤝 เติมคำอ่าน/ความหมาย "+d+"/"+k+" • "+statTxt(st)});r2=JSON.stringify(t2.res.flatMap(x=>parseJ(x)))}
+else r2=await ask(JSON.stringify(ru),"คุณคือ Writer ผู้สอนภาษารัสเซียให้คนลาว รับ JSON array ของประโยครัสเซีย คืน JSON array ของออบเจกต์ {\"ru\":\"ประโยคเดิมห้ามแก้\",\"pron\":\"ถอดเสียงอ่านเป็นอักษรลาว\",\"mean\":\"ความหมายเป็นภาษาลาว\"} ตามลำดับเดิม ตอบ JSON เท่านั้น");
 if(!r2){sp.textContent="ยกเลิกที่ขั้น Writer";return}
 const ok=new Set(ru.map(nk)),seen=new Set(),rows=[];parseJ(r2).forEach(r=>{const x={ru:String(r.ru||"").trim(),pron:String(r.pron||"").trim(),mean:String(r.mean||"").trim()};if(x.ru&&x.mean&&CYR.test(x.ru)&&ok.has(nk(x.ru))&&!seen.has(nk(x.ru))){seen.add(nk(x.ru));rows.push(x)}});
 if(!rows.length)throw Error("Writer ไม่ได้คืนแถวที่ใช้ได้");
