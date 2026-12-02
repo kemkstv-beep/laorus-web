@@ -572,11 +572,11 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
       if(ts[1])ts[1].y=H*.38;
       if(ts[2])ts[2].y=fy+fh/2;
       items.forEach(function(m){if(m.t==='img'&&m.fi&&frOn())fitImg(m)});draw()}
-    function boardFrom(lines){items=items.filter(function(i){return!i.g});sel=null;
-      var ts=lines.map(function(l,i){return{t:'txt',k:1,g:1,d:1,v:l,f:i?FONTS[$('edlfont').value]:FONTS[$('edtfont').value],gi:i,c:ink(),x:W/2,y:0,s:W*SZR[Math.min(i,7)],r:0}});
+    function boardFrom(lines,kinds){items=items.filter(function(i){return!i.g});sel=null;
+      var ts=lines.map(function(l,i){var kd=kinds?kinds[i]:(i?'m':'t');return{t:'txt',k:1,g:1,d:1,v:l,f:kd==='t'?FONTS[$('edtfont').value]:kd==='p'?FONTS.lao:FONTS[$('edlfont').value],gi:i,c:ink(),x:W/2,y:0,s:W*SZR[Math.min(i,7)],r:0}});
       ts.forEach(function(t){items.push(t)});layout(ts,true);ui();$('edmode').textContent='ຈັດແບບກະດານແລ້ວ ✓ ແຕະຂໍ້ຄວາມເພື່ອແກ້ໄຂແຕ່ລະແຖວ'}
     $('edboard').onclick=function(){var ls=$('edlong').value.split('\n').map(function(s){return s.trim()}).filter(Boolean);if(ls.length)boardFrom(ls)};
-    $('edcard').onclick=function(){var d=data[cur];if(!d)return;var ls=[d.ru,d.pron,d.mean,d.note].filter(function(x){return x&&!/^[\d\s.,()\[\]\-\u2013\u2014:#]+$/.test(String(x))});$('edlong').value=ls.join('\n');boardFrom(ls)};
+    $('edcard').onclick=function(){var d=data[cur];if(!d)return;var ks=[],ls=[];[[d.ru,'t'],[d.pron,'p'],[d.mean,'m'],[d.note,'m']].forEach(function(p){var x=p[0];if(x&&!/^[\d\s.,()\[\]\-\u2013\u2014:#]+$/.test(String(x))){ls.push(x);ks.push(p[1])}});$('edlong').value=ls.join('\n');boardFrom(ls,ks)};
     $('edauto').onclick=function(){var ts=textItems().sort(function(a,b){return a.y-b.y});layout(ts,false)};
     $('edduo').onclick=function(){var ts=textItems().sort(function(a,b){return a.y-b.y});
       if(!ts.length){say('ຍັງບໍ່ມີຂໍ້ຄວາມ');return}
@@ -724,7 +724,7 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
       items:items.map(function(it){var o=cp(it);if(it.t==='img'){var c=document.createElement('canvas');c.width=it.img.naturalWidth||it.img.width;c.height=it.img.naturalHeight||it.img.height;c.getContext('2d').drawImage(it.img,0,0);o.img=null;o.src=c.toDataURL(c.width*c.height>1500000?'image/jpeg':'image/png',.88)}return o})}}
     async function setState(st){
       try{if(window.__lrBg){await window.__lrBg.ready();window.__lrBg.fill(st)}}catch(e){}
-      if(st.lines){items=[];sel=null;W=1080;H=1350;size();$('edw').value=W;$('edh').value=H;$('edratio').value='1080x1350';$('edbg').value=(st.bg&&(BG[st.bg]||st.bg==='color'))?st.bg:'green';if(st.bc)$('edbc').value=st.bc;$('edborder').checked=true;$('edfr').checked=true;fr={x:108,y:486,w:864,h:675};ChalkArt.b=ChalkArt.c=-1;boardFrom(st.lines);return}
+      if(st.lines){items=[];sel=null;W=1080;H=1350;size();$('edw').value=W;$('edh').value=H;$('edratio').value='1080x1350';$('edbg').value=(st.bg&&(BG[st.bg]||st.bg==='color'))?st.bg:'green';if(st.bc)$('edbc').value=st.bc;$('edborder').checked=true;$('edfr').checked=true;fr={x:108,y:486,w:864,h:675};ChalkArt.b=ChalkArt.c=-1;boardFrom(st.lines,st.kinds);return}
       W=st.W;H=st.H;size();$('edw').value=W;$('edh').value=H;var rv=W+'x'+H,ro=$('edratio');ro.value=Array.prototype.some.call(ro.options,function(o){return o.value===rv})?rv:'custom';
       $('edbg').value=st.bg;$('edbc').value=st.bc;$('edborder').checked=st.bd;$('edfr').checked=st.fo;fr=cp(st.fr);
       ChalkArt.b=st.ab;ChalkArt.c=st.ac;$('edab').value=st.ab;$('edac').value=st.ac;
@@ -1154,7 +1154,7 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     var isLines=!!st.lines,custom=!isLines&&((st.bg&&st.bg!=='green')||(st.items||[]).some(function(it){return it&&it.bgfill})||st.ab>=0||st.ac>=0);
     if(custom)return st;
     if(p.k){
-      if(isLines)return{lines:st.lines,bg:p.k};
+      if(isLines)return{lines:st.lines,kinds:st.kinds,bg:p.k};
       var c=JSON.parse(JSON.stringify(st)),old=(window.__edBG.green||[])[2],nw=window.__edBG[p.k][2];c.bg=p.k;
       (c.items||[]).forEach(function(it){if(it&&it.t==='txt'&&(!it.c||it.c===old))it.c=nw});return c}
     var d=await dimmed(p.lib);if(!d)return st;
@@ -1162,6 +1162,7 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     var k=Math.max(f.W/d.w,f.H/d.h);f.items=(f.items||[]).filter(function(it){return !(it&&it.bgfill)});
     f.items.unshift({t:'img',bgfill:1,src:d.src,img:null,x:f.W/2,y:f.H/2,w:d.w*k,h:d.h*k,r:0,fi:0});
     (f.items||[]).forEach(function(it){if(it&&it.t==='txt'&&!it.b)it.c='#ffffff'});return f}
+  function lineState(d){var ls=[],ks=[];[[d.ru,'t'],[d.pron,'p'],[d.mean,'m'],[d.note,'m']].forEach(function(p){if(p[0]){ls.push(p[0]);ks.push(p[1])}});return{lines:ls,kinds:ks}}
   async function exportList(list,auto){if(busy){say('ກຳລັງສ້າງຢູ່...');return}busy=true;
     var pick=auto?makePicker(auto==='lib'):null;
     var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px';
@@ -1172,7 +1173,7 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     var files=[],fail=0,cur0=null;
     try{var fmt=document.getElementById('edfmt').value,sc=+document.getElementById('edscale').value;cur0=window.__edGet();
       for(var i=0;i<list.length&&!stop;i++){var d=list[i];tx.textContent='ກຳລັງສ້າງ '+(i+1)+' / '+list.length;fill.style.width=(i/list.length*100)+'%';
-        try{var st=d.st||designs[d.no]||{lines:[d.ru,d.pron,d.mean,d.note].filter(Boolean)};
+        try{var st=d.st||designs[d.no]||lineState(d);
           if(pick)st=await varyState(st,pick);
           var blob=await T(window.__edRender(st,fmt,sc),20000);
           if(blob&&blob!=='timeout'){files.push({name:'chalk-card-'+String(d.no).padStart(3,'0')+'.'+fmt,blob:blob,url:URL.createObjectURL(blob),st:st,no:d.no,fmt:fmt,sc:sc})}else fail++}
@@ -1219,7 +1220,7 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
       for(var i=0;i<list.length;i++){
         tx.textContent='ກຳລັງສ້າງພາບບັດ '+(i+1)+' / '+list.length+(fail?' (ຂ້າມ '+fail+')':'');
         try{
-          var d=list[i],st=d.st||designs[d.no]||{lines:[d.ru,d.pron,d.mean,d.note].filter(Boolean)};
+          var d=list[i],st=d.st||designs[d.no]||lineState(d);
           var blob=null;
           for(var tries=0;tries<2&&!blob;tries++){
             var r=await T(window.__edRender(st,'png',sc),25000);
