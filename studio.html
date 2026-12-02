@@ -1025,8 +1025,8 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     var FO=window.__edFonts||{},FK=window.__edFkey||function(){return 'lao'},BGM=window.__edBG||{};
     var texts=(st.items||[]).filter(function(it){return it&&it.t==='txt'&&!it.b});
     var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:12px';
-    var bx=el('div');bx.style.cssText='background:var(--surface);color:var(--fg);border-radius:12px;padding:14px;width:100%;max-width:440px;max-height:94vh;overflow:auto;display:flex;flex-direction:column;gap:10px';
-    var CS='width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:15px var(--font-body)';
+    var bx=el('div');bx.style.cssText='background:var(--surface);color:var(--fg);border-radius:12px;padding:14px;width:100%;max-width:440px;max-height:94vh;overflow:auto;display:flex;flex-direction:column;gap:10px;font-family:"Noto Sans Lao","Noto Sans Lao Looped","Noto Serif Lao",system-ui,sans-serif;line-height:1.8';
+    var CS='width:100%;box-sizing:border-box;min-height:46px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:15px/1.8 "Noto Sans Lao","Noto Sans Lao Looped","Noto Serif Lao",system-ui,sans-serif';
     function sec(t){var d=el('b',null,t);d.style.cssText='margin-top:4px;font-size:14px';bx.appendChild(d)}
     bx.appendChild(el('b',null,'✏️ ແກ້ຮູບ — '+f.name));
     var preview=document.createElement('img');preview.src=f.url;preview.style.cssText='width:100%;max-height:30vh;object-fit:contain;border-radius:6px;background:#000';bx.appendChild(preview);
@@ -1040,7 +1040,7 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     bx.appendChild(bgs);bx.appendChild(bgc);
     var sw=el('div');sw.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
 (window.__edBGKEYS||[]).filter(function(k){return k!=='color'}).map(function(k){var b=BGM[k],op=srcBg.querySelector('option[value="'+k+'"]');return[b[0],op?op.textContent.replace('🎨 ',''):k,k,b[2]]}).forEach(function(c){
-      var b=el('button',null,c[1]);b.type='button';b.setAttribute('aria-label','ພື້ນຫຼັງ '+c[1]);b.style.cssText='flex:1 0 64px;min-height:40px;border-radius:8px;border:2px solid var(--line);background:'+c[0]+';color:'+c[3]+';font:600 11px var(--font-body);cursor:pointer';
+      var b=el('button',null,c[1]);b.type='button';b.setAttribute('aria-label','ພື້ນຫຼັງ '+c[1]);b.style.cssText='flex:1 0 64px;min-height:40px;border-radius:8px;border:2px solid var(--line);background:'+c[0]+';color:'+c[3]+';font:600 11px/1.5 "Noto Sans Lao","Noto Sans Lao Looped","Noto Serif Lao",system-ui,sans-serif;cursor:pointer';
       b.onclick=function(){bgs.value=c[2];bgs.onchange()};sw.appendChild(b)});
     bx.appendChild(sw);
     var abs=document.createElement('select'),acs=document.createElement('select');abs.style.cssText=acs.style.cssText=CS;
@@ -1051,9 +1051,9 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     abs.setAttribute('aria-label','ຂອບ');acs.setAttribute('aria-label','ຮູບປະກອບ');
     bx.appendChild(abs);bx.appendChild(acs);
     var up=document.createElement('input');up.type='file';up.accept='image/*';up.style.display='none';
-    var upb=el('button',null,'📷 ເລືອກຮູບຈາກເຄື່ອງເປັນພື້ນຫຼັງ');upb.type='button';upb.style.cssText='min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:600 14px var(--font-body);cursor:pointer';
+    var upb=el('button',null,'📷 ເລືອກຮູບຈາກເຄື່ອງເປັນພື້ນຫຼັງ');upb.type='button';upb.style.cssText='min-height:46px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:600 14px/1.8 "Noto Sans Lao","Noto Sans Lao Looped","Noto Serif Lao",system-ui,sans-serif;cursor:pointer';
     var rmb=el('button',null,'✕ ເອົາຮູບພື້ນຫຼັງອອກ');rmb.type='button';rmb.style.cssText=upb.style.cssText;
-    var upm=el('div',null,'');upm.style.cssText='font-size:12px;color:var(--muted)';
+    var upm=el('div',null,'');upm.style.cssText='font-size:12px;line-height:1.8;color:var(--muted)';
     function hasBgImg(){return (st.items||[]).some(function(it){return it&&it.bgfill})}
     function updUp(){rmb.style.display=hasBgImg()?'':'none';upm.textContent=hasBgImg()?'ໃຊ້ຮູບຂອງເຈົ້າເປັນພື້ນຫຼັງຢູ່':''}
     upb.onclick=function(){up.click()};
@@ -1067,12 +1067,12 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     rmb.onclick=function(){st.items=(st.items||[]).filter(function(it){return !(it&&it.bgfill)});updUp()};
     bx.appendChild(upb);bx.appendChild(up);bx.appendChild(rmb);bx.appendChild(upm);updUp();
     /* ຄັງຮູບພື້ນຫຼັງທີ່ບັນທຶກໄວ້ (ຢູ່ຖາວອນ) */
-    var BGL=window.__lrBg,pendingBg=[],libBox=el('div');libBox.style.cssText='display:flex;gap:8px;overflow-x:auto;padding:4px 0';
+    var BGL=window.__lrBg,pendingBg=[],libBox=el('div');libBox.style.cssText='display:flex;gap:8px;overflow-x:auto;padding:6px 2px;min-height:48px;align-items:center';
     function applyBg(src,id){var d=new Image();d.onload=function(){var k=Math.max(st.W/d.naturalWidth,st.H/d.naturalHeight);
       st.items=(st.items||[]).filter(function(it){return !(it&&it.bgfill)});
       st.items.unshift({t:'img',bgfill:1,bgid:id,src:src,img:null,x:st.W/2,y:st.H/2,w:d.naturalWidth*k,h:d.naturalHeight*k,r:0,fi:0});updUp();autoPv()};d.src=src}
     function drawLib(){libBox.textContent='';var L=BGL?BGL.list():[];
-      if(!L.length){var e0=el('span',null,'ຍັງບໍ່ມີຮູບທີ່ບັນທຶກໄວ້ — ຮູບທີ່ເລືອກຈາກເຄື່ອງ ແລ້ວກົດບັນທຶກ ຈະຖືກເກັບໄວ້ທີ່ນີ້');e0.style.cssText='font-size:12px;color:var(--muted)';libBox.appendChild(e0);return}
+      if(!L.length){var e0=el('span',null,'ຍັງບໍ່ມີຮູບທີ່ບັນທຶກໄວ້ — ຮູບທີ່ເລືອກຈາກເຄື່ອງ ແລ້ວກົດບັນທຶກ ຈະຖືກເກັບໄວ້ທີ່ນີ້');e0.style.cssText='font-size:13px;line-height:1.8;color:var(--muted);white-space:normal;display:block';libBox.appendChild(e0);return}
       L.forEach(function(r){var w=el('div');w.style.cssText='position:relative;flex:0 0 auto';
         var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','ໃຊ້ຮູບນີ້ເປັນພື້ນຫຼັງ');b.style.cssText='border:2px solid var(--line);border-radius:8px;padding:0;background:#000;cursor:pointer;display:block';
         var t=document.createElement('img');t.src=r.thumb||r.src;t.style.cssText='height:72px;width:auto;display:block;border-radius:6px';b.appendChild(t);b.onclick=function(){applyBg(r.src,r.id)};
@@ -1096,14 +1096,14 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
       r2.appendChild(fs);r2.appendChild(ci);
       var r3=el('div');r3.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center';
       var lb=el('span',null,'ຍ້າຍ:');lb.style.cssText='font-size:12px;color:var(--muted)';r3.appendChild(lb);
-      function nb(t,al,fn){var b=el('button',null,t);b.type='button';b.setAttribute('aria-label',al+' ແຖບ '+(k+1));b.style.cssText='min-width:44px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:700 16px system-ui;cursor:pointer';b.onclick=function(){fn();autoPv()};r3.appendChild(b)}
+      function nb(t,al,fn){var b=el('button',null,t);b.type='button';b.setAttribute('aria-label',al+' ແຖບ '+(k+1));b.style.cssText='min-width:44px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:700 16px system-ui;cursor:pointer';b.onclick=function(){fn();autoPv()};r3.appendChild(b)}
       nb('◀','ຍ້າຍຊ້າຍ',function(){it.x-=st.W*.02});nb('▶','ຍ້າຍຂວາ',function(){it.x+=st.W*.02});nb('▲','ຍ້າຍຂຶ້ນ',function(){it.y-=st.H*.015});nb('▼','ຍ້າຍລົງ',function(){it.y+=st.H*.015});
       nb('A−','ຫຍໍ້',function(){it.s=Math.max(8,it.s*.92)});nb('A+','ຂະຫຍາຍ',function(){it.s=it.s*1.08});
       box.appendChild(ta);box.appendChild(r2);box.appendChild(r3);bx.appendChild(box);rows.push({it:it,ta:ta,fs:fs,ci:ci,cd:function(){return cdirty},fd:function(){return fdirty},setC:function(v){ci.value=v;cdirty=true}})});
     bgs.onchange=function(){bgc.style.display=bgs.value==='color'?'':'none';var b=BGM[bgs.value];if(b&&b[2]&&confirm('ປ່ຽນສີຕົວໜັງສືໃຫ້ເຂົ້າກັບພື້ນຫຼັງນີ້ນຳບໍ?'))rows.forEach(function(r){r.setC(b[2])})};
-    var msg=el('div',null,'');msg.style.cssText='font-size:13px;color:var(--muted)';bx.appendChild(msg);
+    var msg=el('div',null,'');msg.style.cssText='font-size:13px;line-height:1.8;color:var(--muted)';bx.appendChild(msg);
     var row=el('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
-    function bt(t,pri){var b=el('button',null,t);b.type='button';b.style.cssText='flex:1;min-width:110px;min-height:44px;border-radius:8px;border:'+(pri?'0':'1px solid var(--line)')+';background:'+(pri?'var(--accent)':'var(--mono)')+';color:'+(pri?'var(--accent-fg)':'var(--fg)')+';font:600 14px var(--font-body);cursor:pointer';row.appendChild(b);return b}
+    function bt(t,pri){var b=el('button',null,t);b.type='button';b.style.cssText='flex:1;min-width:110px;min-height:44px;border-radius:8px;border:'+(pri?'0':'1px solid var(--line)')+';background:'+(pri?'var(--accent)':'var(--mono)')+';color:'+(pri?'var(--accent-fg)':'var(--fg)')+';font:600 14px/1.8 "Noto Sans Lao","Noto Sans Lao Looped","Noto Serif Lao",system-ui,sans-serif;cursor:pointer';row.appendChild(b);return b}
     var pv=bt('👁 ເບິ່ງຕົວຢ່າງ'),ok=bt('ບັນທຶກການແກ້ໄຂ',1),no=bt('ຍົກເລີກ');
     no.onclick=function(){ov.remove()};
     function collect(){
@@ -2252,7 +2252,7 @@ document.getElementById('edimgoff').onclick=function(){window.__edImg=null;Array
 
 
 <style id="lr-admin-css">
-#lr-adm-open{position:fixed;left:14px;bottom:14px;z-index:9000;min-height:48px;padding:0 16px;border-radius:24px;border:1px solid #3a4aa8;background:#27306a;color:#fff;font:600 14px system-ui,sans-serif;box-shadow:0 2px 10px #0004;cursor:pointer}
+#lr-adm-open{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:85;min-height:38px;padding:0 12px;border-radius:19px;border:1px solid #3a4aa8;background:#27306aee;color:#fff;font:600 13px/1.4 system-ui,sans-serif;box-shadow:0 2px 8px #0004;cursor:pointer;opacity:.9}body{padding-bottom:64px}
 #lr-adm-ov{position:fixed;inset:0;z-index:9998;display:none;flex-direction:column;background:#0b1030}
 #lr-adm-ov.on{display:flex}
 #lr-adm-ov .bar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;background:#171b38;color:#fff;font:600 15px system-ui,sans-serif;padding-top:max(10px,env(safe-area-inset-top,0px))}
