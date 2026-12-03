@@ -871,7 +871,7 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     return{ok:ok,bad:bad};
   }
   function addImp(list){var n=data.reduce(function(a,d){return Math.max(a,d.no)},0);
-    list.forEach(function(e){n++;var d={ru:e.ru,pron:e.pron,mean:e.mean,note:'',illus:'',no:n};data.push(d)})}
+    list.forEach(function(e){n++;var d={ru:e.ru,pron:e.pron,mean:e.mean,note:'',illus:'',no:n};if(e.bgid){d.bgid=e.bgid;if(e.credit)d.credit=e.credit}data.push(d)})}
   try{imp=JSON.parse(localStorage.getItem(IMPK)||'[]')}catch(e){imp=[]}
   function impMsg(t){document.getElementById('impmsg').textContent=t}
   function impFilter(parsed){
@@ -1168,14 +1168,15 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     if(!name)return st;
     if(st.lines){var l=JSON.parse(JSON.stringify(st));l.brand=name;return l}
     var c=JSON.parse(JSON.stringify(st)),B=window.__edBG||{},hasImg=(c.items||[]).some(function(it){return it&&it.bgfill}),
-        col=hasImg?'#ffffff':(c.bg==='color'?'#f4f6ee':((B[c.bg]||B.green||[])[2]||'#f4f6ee')),old=(c.items||[]).filter(function(it){return it&&it.b})[0];
-    c.items=(c.items||[]).filter(function(it){return !(it&&it.b)});
+        col=hasImg?'#ffffff':(c.bg==='color'?'#f4f6ee':((B[c.bg]||B.green||[])[2]||'#f4f6ee')),old=(c.items||[]).filter(function(it){return it&&it.b&&!it.cr})[0];
+    c.items=(c.items||[]).filter(function(it){return !(it&&it.b&&!it.cr)});
     c.items.push({t:'txt',k:1,b:1,d:1,v:name,f:(window.__edFonts||{}).sans||'sans-serif',c:col,x:old?old.x:c.W/2,y:old?old.y:c.H*.955,s:old?old.s:c.W*.04,r:0});
     return c}
   async function varyState(st,pick,art){
     var isLines=!!st.lines,custom=!isLines&&((st.bg&&st.bg!=='green')||(st.items||[]).some(function(it){return it&&it.bgfill})||st.ab>=0||st.ac>=0);
     if(custom)return st;
     var p=pick?pick():null,A=art?art():null,r=st;
+    if(isLines&&st.bgid&&window.__lrBg){var rec=window.__lrBg.list().filter(function(x){return x.id===st.bgid})[0];if(rec){p={lib:rec,fixed:1};if(A)A.ac=-1}}
     if(p&&p.k){
       if(isLines)r={lines:st.lines,kinds:st.kinds,bg:p.k};
       else{r=JSON.parse(JSON.stringify(st));var old=(window.__edBG.green||[])[2],nw=window.__edBG[p.k][2];r.bg=p.k;
@@ -1185,10 +1186,12 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
       if(d){var f=isLines?(await T(window.__edSet(st),8000),window.__edGet()):JSON.parse(JSON.stringify(st));
         var k=Math.max(f.W/d.w,f.H/d.h);f.items=(f.items||[]).filter(function(it){return !(it&&it.bgfill)});
         f.items.unshift({t:'img',bgfill:1,src:d.src,img:null,x:f.W/2,y:f.H/2,w:d.w*k,h:d.h*k,r:0,fi:0});
-        (f.items||[]).forEach(function(it){if(it&&it.t==='txt'&&!it.b)it.c='#ffffff'});r=f}}
+        (f.items||[]).forEach(function(it){if(it&&it.t==='txt'&&!it.b)it.c='#ffffff'});
+        if(st.credit){var cr=String(st.credit).slice(0,70);f.items.push({t:'txt',k:1,b:1,cr:1,d:1,v:'Photo: '+cr,f:(window.__edFonts||{}).sans||'sans-serif',c:'#e6e6e6',x:f.W/2,y:f.H*.925,s:f.W*.021,r:0})}
+        r=f}}
     if(A&&(A.ab>=0||A.ac>=0)){if(r===st){r=isLines?{lines:st.lines,kinds:st.kinds}:JSON.parse(JSON.stringify(st))}r.ab=A.ab;r.ac=A.ac}
     return r}
-  function lineState(d){var ls=[],ks=[];[[d.ru,'t'],[d.pron,'p'],[d.mean,'m'],[d.note,'m']].forEach(function(p){if(p[0]){ls.push(p[0]);ks.push(p[1])}});return{lines:ls,kinds:ks}}
+  function lineState(d){var ls=[],ks=[];[[d.ru,'t'],[d.pron,'p'],[d.mean,'m'],[d.note,'m']].forEach(function(p){if(p[0]){ls.push(p[0]);ks.push(p[1])}});var o={lines:ls,kinds:ks};if(d.bgid){o.bgid=d.bgid;if(d.credit)o.credit=d.credit}return o}
   async function exportList(list,auto,opts){if(busy){say('ກຳລັງສ້າງຢູ່...');return}busy=true;opts=opts||{};
     var pick=auto?makePicker(auto==='lib'):null,art=(opts.art||opts.ill)?makeArt(opts.art,opts.ill):null;
     var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px';
@@ -1200,7 +1203,7 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     try{var fmt=document.getElementById('edfmt').value,sc=+document.getElementById('edscale').value;cur0=window.__edGet();
       for(var i=0;i<list.length&&!stop;i++){var d=list[i];tx.textContent='ກຳລັງສ້າງ '+(i+1)+' / '+list.length;fill.style.width=(i/list.length*100)+'%';
         try{var st=d.st||designs[d.no]||lineState(d);
-          if(pick||art)st=await varyState(st,pick,art);
+          if(pick||art||st.bgid)st=await varyState(st,pick,art);
           if(opts.brand&&!st.nobrand)st=withBrand(st,opts.brand);
           var blob=await T(window.__edRender(st,fmt,sc),20000);
           if(blob&&blob!=='timeout'){files.push({name:'chalk-card-'+String(d.no).padStart(3,'0')+'.'+fmt,blob:blob,url:URL.createObjectURL(blob),st:st,no:d.no,fmt:fmt,sc:sc})}else fail++}
