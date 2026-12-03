@@ -2338,4 +2338,38 @@ window.addEventListener('message',function(e){
 });
 var b=document.createElement('button');b.id='lr-adm-open';b.type='button';b.textContent='🛠 ແອດມິນ';b.setAttribute('aria-label','ເປີດແອດມິນ');b.onclick=open;document.body.appendChild(b);
 })();</script>
+<script id="lr-office-bridge">
+/* KSTV Office -> Studio bridge (works across origins; asks the owner before importing) */
+(function(){
+  function norm(s){return String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')}
+  function cl(s,n){return String(s==null?'':s).slice(0,n)}
+  window.addEventListener('message',async function(e){
+    var d=e.data;if(!d||d.lrOffice!==1||!e.source)return;
+    var reply=function(o){o.lrOffice=1;try{e.source.postMessage(o,'*')}catch(_){}};
+    if(d.type==='hello'){reply({type:'ready'});return}
+    if(d.type!=='import'||!Array.isArray(d.rows))return;
+    var rows=d.rows.slice(0,500).filter(function(r){return r&&r.ru}),K='chalk-imported';
+    if(!rows.length){reply({type:'imported',add:0,upd:0,skip:0});return}
+    if(!window.confirm('KSTV Office ຂໍນຳເຂົ້າ '+rows.length+' ແຖວເຂົ້າ Studio — ອະນຸຍາດບໍ?')){reply({type:'imported',denied:1});return}
+    try{
+      var list=[];try{list=JSON.parse(localStorage.getItem(K)||'[]')||[]}catch(_){}
+      var have={},idx={};list.forEach(function(x,i){idx[norm(x.ru)]=i;have[norm(x.ru)]=1});
+      try{(window.LR&&LR.get()||[]).forEach(function(x){have[norm(x.ru)]=1})}catch(_){}
+      var lb=window.__lrBg,add=0,upd=0,skip=0;
+      for(var i=0;i<rows.length;i++){
+        var r=rows[i],k=norm(r.ru),bgid;
+        if(r.pic&&typeof r.pic==='string'&&r.pic.indexOf('data:image/jpeg;base64,')===0&&r.pic.length<600000&&lb&&lb.add&&(idx[k]!=null||!have[k])){
+          try{await lb.ready();bgid=await lb.add(r.pic,'office')}catch(_){}}
+        var o={ru:cl(r.ru,300),pron:cl(r.pron,300),mean:cl(r.mean,300)};if(bgid){o.bgid=bgid;if(r.credit)o.credit=cl(r.credit,200)}
+        if(idx[k]!=null){var x=list[idx[k]];if(x.pron!==o.pron||x.mean!==o.mean||(o.bgid&&x.bgid!==o.bgid)){x.pron=o.pron;x.mean=o.mean;if(o.bgid){x.bgid=o.bgid;x.credit=o.credit}upd++}else skip++;continue}
+        if(have[k]){skip++;continue}
+        have[k]=1;idx[k]=list.length;list.push(o);add++}
+      if(add||upd)localStorage.setItem(K,JSON.stringify(list));
+      reply({type:'imported',add:add,upd:upd,skip:skip});
+      if(add||upd)setTimeout(function(){location.reload()},600)
+    }catch(err){reply({type:'imported',error:String(err&&err.message||err)})}
+  });
+  try{if(window.parent&&window.parent!==window)window.parent.postMessage({lrOffice:1,type:'ready'},'*')}catch(_){}
+})();
+</script>
 </body></html>
