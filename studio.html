@@ -1187,7 +1187,6 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
         var k=Math.max(f.W/d.w,f.H/d.h);f.items=(f.items||[]).filter(function(it){return !(it&&it.bgfill)});
         f.items.unshift({t:'img',bgfill:1,src:d.src,img:null,x:f.W/2,y:f.H/2,w:d.w*k,h:d.h*k,r:0,fi:0});
         (f.items||[]).forEach(function(it){if(it&&it.t==='txt'&&!it.b)it.c='#ffffff'});
-        if(st.credit){var cr=String(st.credit).slice(0,70);f.items.push({t:'txt',k:1,b:1,cr:1,d:1,v:'Photo: '+cr,f:(window.__edFonts||{}).sans||'sans-serif',c:'#e6e6e6',x:f.W/2,y:f.H*.925,s:f.W*.021,r:0})}
         r=f}}
     if(A&&(A.ab>=0||A.ac>=0)){if(r===st){r=isLines?{lines:st.lines,kinds:st.kinds}:JSON.parse(JSON.stringify(st))}r.ab=A.ab;r.ac=A.ac}
     return r}
