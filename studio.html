@@ -870,8 +870,8 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     });
     return{ok:ok,bad:bad};
   }
-  function addImp(list){var n=data.reduce(function(a,d){return Math.max(a,d.no)},0);
-    list.forEach(function(e){n++;var d={ru:e.ru,pron:e.pron,mean:e.mean,note:'',illus:'',no:n};if(e.bgid){d.bgid=e.bgid;if(e.credit)d.credit=e.credit}data.push(d)})}
+  function addImp(list){var mk=0,n=data.reduce(function(a,d){return Math.max(a,d.no)},0);
+    list.forEach(function(e){n++;var d={ru:e.ru,pron:e.pron,mean:e.mean,note:'',illus:'',no:n};if(e.bgid){d.bgid=e.bgid;if(e.credit)d.credit=e.credit}data.push(d);if(e.done){done[n]=1;mk=1}});if(mk){save();try{var al=JSON.parse(localStorage.getItem('chalk-imported')||'[]');al.forEach(function(x){if(x&&x.done)x.done=0});localStorage.setItem('chalk-imported',JSON.stringify(al))}catch(_){}}}
   try{imp=JSON.parse(localStorage.getItem(IMPK)||'[]')}catch(e){imp=[]}
   function impMsg(t){document.getElementById('impmsg').textContent=t}
   function impFilter(parsed){
@@ -1942,7 +1942,7 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     if(!doneList().length)dbtn.disabled=true;
     dbtn.onclick=function(){o.remove();openDialogVideo(doneList())};c.appendChild(dbtn);
     var x=el('button',null,'ຍົກເລີກ');x.type='button';x.onclick=function(){o.remove()};c.appendChild(x);o.appendChild(c);document.body.appendChild(o)}
-  document.getElementById('edexpall').onclick=document.getElementById('expall2').onclick=chooser;
+  document.getElementById('edexpall').onclick=document.getElementById('expall2').onclick=chooser;window.__lrChooser=chooser;
   updCnt();
   q.addEventListener('input',renderList);hide.addEventListener('change',renderList);
   styleSel.addEventListener('change',function(){style=styleSel.value;renderDetail(false)});
@@ -2348,7 +2348,7 @@ var b=document.createElement('button');b.id='lr-adm-open';b.type='button';b.text
     var reply=function(o){o.lrOffice=1;try{e.source.postMessage(o,'*')}catch(_){}};
     if(d.type==='hello'){reply({type:'ready'});return}
     if(d.type!=='import'||!Array.isArray(d.rows))return;
-    var rows=d.rows.slice(0,500).filter(function(r){return r&&r.ru}),K='chalk-imported';
+    var rows=d.rows.slice(0,500).filter(function(r){return r&&r.ru}),K='chalk-imported',MD=!!d.markDone;
     if(!rows.length){reply({type:'imported',add:0,upd:0,skip:0});return}
     if(!window.confirm('KSTV Office ຂໍນຳເຂົ້າ '+rows.length+' ແຖວເຂົ້າ Studio — ອະນຸຍາດບໍ?')){reply({type:'imported',denied:1});return}
     try{
@@ -2360,16 +2360,17 @@ var b=document.createElement('button');b.id='lr-adm-open';b.type='button';b.text
         var r=rows[i],k=norm(r.ru),bgid;
         if(r.pic&&typeof r.pic==='string'&&r.pic.indexOf('data:image/jpeg;base64,')===0&&r.pic.length<600000&&lb&&lb.add&&(idx[k]!=null||!have[k])){
           try{await lb.ready();bgid=await lb.add(r.pic,'office')}catch(_){}}
-        var o={ru:cl(r.ru,300),pron:cl(r.pron,300),mean:cl(r.mean,300)};if(bgid){o.bgid=bgid;if(r.credit)o.credit=cl(r.credit,200)}
-        if(idx[k]!=null){var x=list[idx[k]];if(x.pron!==o.pron||x.mean!==o.mean||(o.bgid&&x.bgid!==o.bgid)){x.pron=o.pron;x.mean=o.mean;if(o.bgid){x.bgid=o.bgid;x.credit=o.credit}upd++}else skip++;continue}
+        var o={ru:cl(r.ru,300),pron:cl(r.pron,300),mean:cl(r.mean,300)};if(MD)o.done=1;if(bgid){o.bgid=bgid;if(r.credit)o.credit=cl(r.credit,200)}
+        if(idx[k]!=null){var x=list[idx[k]];if(x.pron!==o.pron||x.mean!==o.mean||(o.bgid&&x.bgid!==o.bgid)||(MD&&!x.done)){if(MD)x.done=1;x.pron=o.pron;x.mean=o.mean;if(o.bgid){x.bgid=o.bgid;x.credit=o.credit}upd++}else skip++;continue}
         if(have[k]){skip++;continue}
         have[k]=1;idx[k]=list.length;list.push(o);add++}
-      if(add||upd)localStorage.setItem(K,JSON.stringify(list));
+      if(add||upd){localStorage.setItem(K,JSON.stringify(list));if(MD)localStorage.setItem('lr-open-export','1')}
       reply({type:'imported',add:add,upd:upd,skip:skip});
       if(add||upd)setTimeout(function(){location.reload()},600)
     }catch(err){reply({type:'imported',error:String(err&&err.message||err)})}
   });
   try{if(window.parent&&window.parent!==window)window.parent.postMessage({lrOffice:1,type:'ready'},'*')}catch(_){}
+  try{if(localStorage.getItem('lr-open-export')==='1'){localStorage.removeItem('lr-open-export');setTimeout(function(){if(window.__lrChooser)window.__lrChooser()},1500)}}catch(_){}
 })();
 </script>
 </body></html>
