@@ -1548,7 +1548,54 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
       if(parts.length>=2)return{ru:ru,rd:cleanEmoji(parts[0]),lo:cleanEmoji(parts.slice(1).join(' / '))};
       return{ru:ru,rd:'',lo:cleanEmoji(rest)};
     }
+    function parseBlocks(text){
+      var lines=text.split('\n').map(function(l){return cleanEmoji(l)}),items=[],sec=0,cur=null,skip=0,skipped=0;
+      var SPK=/^(?:[ABАБ]|ຜູ້\s*[ABАБ])\s*[:：]\s*(.*)$/i,CY=/[\u0400-\u04FF]/,LO=/[\u0E80-\u0EFF]/;
+      function flush(){
+        if(!cur)return;var c=cur;cur=null;
+        var ru=c.ru.replace(/^[-–—•]\s*/,'').trim(),tail='';
+        var pi=ru.indexOf('(');if(pi>0){tail=ru.slice(pi);ru=ru.slice(0,pi).trim()}
+        var all=((tail?tail+' ':'')+c.rest.join(' ')).replace(/\s+/g,' ').trim(),lo='',rd='';
+        var mi=all.search(/ແປ\s*[:：]/);
+        var pre=mi>=0?all.slice(0,mi):all;
+        if(mi>=0)lo=all.slice(mi).replace(/^ແປ\s*[:：]\s*/,'').trim();
+        var pm=pre.match(/\(([\s\S]*)\)?/);
+        if(pm){
+          rd=pm[1].replace(/\)\s*$/,'').split('/').map(function(x){return x.trim()}).filter(function(x){return LO.test(x)}).join(' ');
+          if(!lo)lo=pre.replace(/\([\s\S]*\)?/,'').trim();
+        }else if(!lo){lo=pre.trim()}
+        if(CY.test(ru))items.push({ru:ru,rd:cleanEmoji(rd),lo:cleanEmoji(lo),sec:sec});
+      }
+      lines.forEach(function(l){
+        if(!l){flush();return}
+        var m=l.match(SPK);
+        if(m&&CY.test(m[1])){flush();skip=0;cur={ru:m[1],rest:[]};return}
+        if(/^[-–—•*]\s/.test(l)){flush();skip=1;skipped++;return}
+        if(!CY.test(l)&&!/[()\/]/.test(l)&&!/^ແປ/.test(l)&&(/^\d+\s*[.)]\s*\S/.test(l)||/[:：]\s*$/.test(l))){flush();sec++;skip=0;return}
+        if(skip)return;
+        if(cur)cur.rest.push(l);
+      });
+      flush();
+      return{items:items,skipped:skipped};
+    }
+    function pairUp(items){
+      var out=[],i=0;
+      while(i<items.length){
+        var a=items[i],b=items[i+1];
+        if(b&&(b.sec||0)===(a.sec||0)){out.push([a,b]);i+=2}else{out.push([a,null]);i+=1}
+      }
+      return out;
+    }
     function parse(text){
+      var pb=parseBlocks(text);
+      if(pb.items.length){
+        var its=pb.items,errs=[],warns=[];
+        its.forEach(function(it,i){it.bad=false;if(!it.lo){it.bad=true;errs.push('ປະໂຫຍກ '+(i+1)+' ('+it.ru+'): ຂາດຄຳແປພາສາລາວ')}});
+        var odd=pairUp(its).filter(function(p){return !p[1]}).length;
+        if(odd)warns.push('ມີ '+odd+' ຮູບທີ່ມີແຕ່ຜູ້ A (ປະໂຫຍກຄີ່ໃນຫົວຂໍ້ນັ້ນ)');
+        if(pb.skipped)warns.push('ຂ້າມ '+pb.skipped+' ແຖວຄຳສັບ (ແຖວທີ່ຂຶ້ນຕົ້ນດ້ວຍ -) — ບໍ່ແມ່ນບົດສົນທະນາ');
+        return{items:its,errs:errs,warns:warns,count:its.length,block:1};
+      }
       var rows=text.split('\n').map(function(s){return s.trim()}).filter(Boolean),items=[],errs=[];
       rows.forEach(function(r){
         var it=extractRow(r);
@@ -1677,8 +1724,8 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     var lastItems=[];
     function buildTimedScript(){
       var d=+dIn.value,out=[];
-      for(var k=0;2*k<lastItems.length;k++){
-        var a=lastItems[2*k],b=lastItems[2*k+1];
+      var PR=pairUp(lastItems);for(var k=0;k<PR.length;k++){
+        var a=PR[k][0],b=PR[k][1];
         out.push('['+(k*d).toFixed(1)+' – '+((k+1)*d).toFixed(1)+' ວິນາທີ] ຮູບທີ່ '+(k+1));
         if(a){out.push('A ລັດເຊຍ: '+a.ru);out.push('A ລາວ: '+a.lo)}
         if(b){out.push('B ລັດເຊຍ: '+b.ru);out.push('B ລາວ: '+b.lo)}
@@ -1700,7 +1747,7 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
       slides=[];
       if(ok){
         var sz=sIn.value.split('x'),W=+sz[0],H=+sz[1];
-        for(var i=0;i<p.items.length;i+=2){var cv=document.createElement('canvas');cv.width=W;cv.height=H;renderSlide(cv,p.items[i],p.items[i+1]||null);slides.push(cv)}
+        pairUp(p.items).forEach(function(pr){var cv=document.createElement('canvas');cv.width=W;cv.height=H;renderSlide(cv,pr[0],pr[1]);slides.push(cv)});
         vRes.textContent='✓ ຜ່ານການກວດ · ມີ '+slides.length+' ຮູບ';
         vRes.style.color='var(--ok)';
       }else{
