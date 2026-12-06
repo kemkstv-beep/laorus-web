@@ -29,6 +29,28 @@ service cloud.firestore {
         && request.resource.data.phone.size() <= 20;
     }
 
+    // VIP: ຜູ້ໃຊ້ອ່ານສິດຂອງຕົນເອງໄດ້ ແຕ່ຂຽນບໍ່ໄດ້ (ມີແຕ່ແອດມິນຂຽນ ຜ່ານ isAdmin ດ້ານເທິງ)
+    match /vip/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // ໃບແຈ້ງໂອນ: ຜູ້ໃຊ້ສ້າງໄດ້ສະເພາະ pending ຂອງຕົນເອງ ແລະ ຍອດຕ້ອງກົງກັບແພັກເກັດ; ອ່ານໄດ້ສະເພາະຂອງຕົນ
+    match /orders/{id} {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['orderId','uid','email','planId','months','amountLak','refNumber','slipImageUrl','whatsappContact','status','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.orderId == id
+        && request.resource.data.status == 'pending'
+        && ((request.resource.data.months == 3 && request.resource.data.amountLak == 50000)
+         || (request.resource.data.months == 6 && request.resource.data.amountLak == 100000)
+         || (request.resource.data.months == 12 && request.resource.data.amountLak == 150000))
+        && request.resource.data.refNumber is string && request.resource.data.refNumber.size() <= 60
+        && request.resource.data.slipImageUrl is string && request.resource.data.slipImageUrl.size() < 900000
+        && request.resource.data.whatsappContact is string && request.resource.data.whatsappContact.size() <= 20
+        && request.resource.data.email is string && request.resource.data.email.size() < 200;
+    }
+
     // ສະຖິຕິເຂົ້າໃຊ້ລາຍວັນ: ທຸກຄົນເພີ່ມໄດ້ເທື່ອລະ 1 ເທົ່ານັ້ນ
     match /stats/{day} {
       allow create: if request.resource.data.keys().hasOnly(['date', 'visits'])
