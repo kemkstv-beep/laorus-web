@@ -8616,9 +8616,9 @@ const CONFIG = {
   ACCOUNT_NO: "095-12-xxxxx546",
   WHATSAPP_NUMBER: "",                         // ໃສ່ເບີ WhatsApp ຖ້າຕ້ອງການສະແດງປຸ່ມ (ເຊັ່ນ 85620xxxxxxxx) — ຫວ່າງ = ເຊື່ອງປຸ່ມ
   PLANS: [
-    { id: "3m",  months: 3,  amount: 50000,  label: "3 ເດືອນ",  qr: "img/qr-3m.jpg" },
-    { id: "6m",  months: 6,  amount: 100000, label: "6 ເດືອນ",  qr: "img/qr-6m.jpg" },
-    { id: "1y",  months: 12, amount: 150000, label: "1 ປີ",     qr: "img/qr-1y.jpg" }
+    { id: "3m",  months: 3,  amount: 50000,  label: "3 ເດືອນ",  qr: "img/qr.jpg" },
+    { id: "6m",  months: 6,  amount: 100000, label: "6 ເດືອນ",  qr: "img/qr.jpg" },
+    { id: "1y",  months: 12, amount: 150000, label: "1 ປີ",     qr: "img/qr.jpg" }
   ],
 
   // หมวดที่ล็อกเป็นพรีเมียม: ชื่อหมวดตรงกับ regex ใด ๆ ด้านล่าง = ล็อก
@@ -8887,7 +8887,7 @@ function renderPay(body) {
     <p class="vip-note" style="margin:0">ສະແກນ QR ດ້ວຍແອັບທະນາຄານ (${esc(CONFIG.BANK_NAME)})</p>
     <img id="lao-qr-img" class="vip-qr" alt="LAO QR ${esc(p.label)} ${p.amount}" src="${esc(p.qr)}" />
     <div>ຊື່ບັນຊີ</div><div class="acc">${esc(CONFIG.ACCOUNT_NAME)}</div><div class="vip-note" style="margin:0">${esc(CONFIG.ACCOUNT_NO)}</div>
-    <div style="margin-top:6px">ຍອດໂອນ</div><div class="amt">${fmtLak(p.amount)}</div><div class="vip-note" style="margin:2px 0 0">ແພັກເກັດ ${esc(p.label)} (QR ນີ້ກຳນົດຍອດໃຫ້ແລ້ວ)</div>
+    <div style="margin-top:6px">ຍອດໂອນ</div><div class="amt">${fmtLak(p.amount)}</div><div class="vip-note" style="margin:2px 0 0">ແພັກເກັດ ${esc(p.label)} · ໂອນຍອດໃຫ້ຖືກຕ້ອງຕາມແພັກເກັດ (QR ບໍ່ໄດ້ກຳນົດຍອດ ໃຫ້ພິມຍອດເອງ)</div>
   </div>
   <div id="vip-ferr" class="vip-warn" hidden></div>
   <div class="vip-f"><label for="vip-slip">1) ອັບໂຫຼດຮູບສະລິບໂອນເງິນ</label><input id="vip-slip" type="file" accept="image/*"><img id="vip-prev" class="vip-prev" alt=""></div>
