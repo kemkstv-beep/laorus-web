@@ -265,6 +265,8 @@ let USERS = [];
 async function vUsers() {
   const snap = await getDocs(query(collection(db, "users"), limit(1000)));
   USERS = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  let VIPM = {}; try { (await getDocs(collection(db, "vip"))).forEach((d) => { VIPM[d.id] = d.data().premiumUntil && d.data().premiumUntil.toMillis ? d.data().premiumUntil.toMillis() : 0; }); } catch (_) {}
+  const vipTag = (id) => VIPM[id] ? (VIPM[id] > Date.now() ? ' <span class="pill ok">👑 VIP ຮອດ ' + esc(new Date(VIPM[id]).toLocaleDateString("lo-LA")) + '</span>' : ' <span class="pill">VIP ໝົດອາຍຸ</span>') : "";
   USERS.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
   view.innerHTML = `
     <h2>ຜູ້ໃຊ້ (<span id="u-count">${USERS.length}</span>)</h2>
@@ -279,7 +281,7 @@ async function vUsers() {
     const q = $("#u-q").value.trim().toLowerCase();
     const list = USERS.filter((u) => !q || [u.email, u.fname, u.lname, u.dname, u.phone].some((x) => String(x || "").toLowerCase().includes(q)));
     $("#u-count").textContent = list.length;
-    body.innerHTML = list.map((u) => `<tr><td><b>${esc([u.fname, u.lname].filter(Boolean).join(" ") || u.dname || "—")}</b><div class="sub" style="color:var(--sub);font-size:13px">${esc(u.email)}</div></td><td>${esc(u.phone || "—")}</td><td>${esc(fmtDate(u.createdAt))}</td><td>${esc(fmtDate(u.lastSeen))}</td><td><button class="btn sec sm" data-edit="${esc(u.id)}">ແກ້ໄຂ</button></td></tr>`).join("") || `<tr><td colspan="5" style="color:var(--sub)">ບໍ່ພົບຜູ້ໃຊ້</td></tr>`;
+    body.innerHTML = list.map((u) => `<tr><td><b>${esc([u.fname, u.lname].filter(Boolean).join(" ") || u.dname || "—")}</b><div class="sub" style="color:var(--sub);font-size:13px">${esc(u.email)}${vipTag(u.id)}</div></td><td>${esc(u.phone || "—")}</td><td>${esc(fmtDate(u.createdAt))}</td><td>${esc(fmtDate(u.lastSeen))}</td><td><button class="btn sec sm" data-edit="${esc(u.id)}">ແກ້ໄຂ</button></td></tr>`).join("") || `<tr><td colspan="5" style="color:var(--sub)">ບໍ່ພົບຜູ້ໃຊ້</td></tr>`;
   };
   draw();
   $("#u-q").oninput = draw;
