@@ -106,6 +106,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
     </div>
     <nav id="tabs" role="tablist" aria-label="ເມນູແອດມິນ">
       <button role="tab" data-tab="overview" aria-selected="true">📊 ພາບລວມ</button>
+      <button role="tab" data-tab="vip" aria-selected="false">💳 VIP / ອະນຸມັດ</button>
       <button role="tab" data-tab="visitors" aria-selected="false">👁 ຜູ້ເຂົ້າຊົມ</button>
       <button role="tab" data-tab="users" aria-selected="false">👥 ຜູ້ໃຊ້</button>
       <button role="tab" data-tab="vocab" aria-selected="false">📚 ຄຳສັບ</button>
@@ -190,7 +191,7 @@ $("#btn-google").onclick = async () => {
 $("#btn-out").onclick = () => signOut(auth);
 /* ===== Tabs ===== */
 let currentTab = "overview";
-const tabs = { help: vHelp, overview: vOverview, visitors: vVisitors, users: vUsers, vocab: vVocab, read: vRead, dialog: vDialog, pics: vPics, cats: vCats, fix: vFix, feat: vFeat, system: vSystem, studio: vStudio, news: vNews, raw: vRaw, command: vCommand, ai: vAI, backup: vBackup, diagnostics: vDiagnostics, setup: vSetup };
+const tabs = { vip: vVip, help: vHelp, overview: vOverview, visitors: vVisitors, users: vUsers, vocab: vVocab, read: vRead, dialog: vDialog, pics: vPics, cats: vCats, fix: vFix, feat: vFeat, system: vSystem, studio: vStudio, news: vNews, raw: vRaw, command: vCommand, ai: vAI, backup: vBackup, diagnostics: vDiagnostics, setup: vSetup };
 view.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go, b.dataset.then); });
 $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-tab]"); if (b) go(b.dataset.tab); });
 function go(t, then) {
@@ -1053,6 +1054,51 @@ async function vStudio() {
       note(n, "ສົ່ງອອກ " + R.length + " ລາຍການຈາກ Studio", "ok"); } catch (e) { note(n, e.message, "err"); }
   };
   $("#sx-csv").onclick = () => fromStudio("csv"); $("#sx-json").onclick = () => fromStudio("json");
+}
+
+/* ===== VIP: ອະນຸມັດການຊຳລະ ===== */
+const VIP_PLANS = { 3: 50000, 6: 100000, 12: 150000 };
+async function vVip() {
+  const [os, vs] = await Promise.all([getDocs(collection(db, "orders")), getDocs(collection(db, "vip"))]);
+  const ms = (x) => (x && x.toMillis ? x.toMillis() : 0);
+  const orders = os.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
+  const pend = orders.filter((o) => o.status === "pending").reverse();
+  const done = orders.filter((o) => o.status !== "pending").slice(0, 30);
+  const vips = vs.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.premiumUntil) - ms(a.premiumUntil));
+  const card = (o) => `<div class="item" data-oid="${esc(o.id)}" style="display:block">
+    <div><b>${esc(o.email)}</b> · ${Number(o.amountLak || 0).toLocaleString("en-US")} LAK · <b>${esc(o.months || "?")} ເດືອນ</b></div>
+    <div>Ref: <b>${esc(o.refNumber)}</b>${o.whatsappContact ? " · ເບີ: " + esc(o.whatsappContact) : ""}</div>
+    <div style="opacity:.7;font-size:12px">${esc(o.orderId || o.id)} · ${fmtDate(o.createdAt)}</div>
+    <img class="v-slip" alt="slip" style="max-width:100%;max-height:420px;margin:8px 0;border-radius:8px;display:block">
+    <button class="btn" data-ok>✅ ອະນຸມັດ</button> <button class="btn" data-no>❌ ປະຕິເສດ</button></div>`;
+  view.innerHTML = `<h2>💳 VIP / ອະນຸມັດການຊຳລະ</h2><div id="v-msg" class="msg info" hidden></div>
+    <h3>ລໍຖ້າອະນຸມັດ (${pend.length})</h3>${pend.length ? pend.map(card).join("") : '<p class="msg info">ບໍ່ມີລາຍການລໍຖ້າ ✅</p>'}
+    <h3>ສະມາຊິກ VIP (${vips.length})</h3>${vips.length ? vips.map((v) => `<div class="item"><div>${esc(v.email)} · ${esc(v.months || "")} ເດືອນ · ໝົດ <b>${ms(v.premiumUntil) ? fmtDate(v.premiumUntil) : "—"}</b> ${ms(v.premiumUntil) > Date.now() ? '<span class="pill ok">ໃຊ້ງານ</span>' : '<span class="pill">ໝົດອາຍຸ</span>'}</div></div>`).join("") : "<p>—</p>"}
+    <h3>ປະຫວັດຫຼ້າສຸດ</h3>${done.length ? done.map((o) => `<div class="item"><div>${esc(o.email)} · ${Number(o.amountLak || 0).toLocaleString("en-US")} · ${esc(o.status)} · ${fmtDate(o.createdAt)}</div></div>`).join("") : "<p>—</p>"}`;
+  const msg = $("#v-msg");
+  view.querySelectorAll("[data-oid]").forEach((el) => {
+    const o = pend.find((x) => x.id === el.dataset.oid);
+    el.querySelector(".v-slip").src = o.slipImageUrl || "";
+    const decide = async (status) => {
+      if (!confirm((status === "approved" ? "ອະນຸມັດ " : "ປະຕິເສດ ") + o.email + " ?")) return;
+      el.querySelectorAll("button").forEach((b) => (b.disabled = true));
+      try {
+        const months = Number(o.months) || Object.keys(VIP_PLANS).map(Number).find((m) => VIP_PLANS[m] === o.amountLak);
+        if (status === "approved") {
+          if (!months) throw new Error("ບໍ່ຮູ້ແພັກເກັດ");
+          const cur = await getDoc(doc(db, "vip", o.uid));
+          const old = cur.exists() && cur.data().premiumUntil && cur.data().premiumUntil.toMillis ? cur.data().premiumUntil.toMillis() : 0;
+          const d = new Date(Math.max(old, Date.now())); d.setMonth(d.getMonth() + months);
+          await setDoc(doc(db, "vip", o.uid), { email: o.email, planId: o.planId || "", months, amountLak: o.amountLak, lastOrderId: o.id, premiumUntil: Timestamp.fromMillis(d.getTime()), unlockedAt: cur.exists() && cur.data().unlockedAt ? cur.data().unlockedAt : serverTimestamp(), updatedAt: serverTimestamp() }, { merge: true });
+        }
+        await setDoc(doc(db, "orders", o.id), { status, reviewedAt: serverTimestamp(), reviewedBy: me ? me.email : "" }, { merge: true });
+        await vVip();
+        note($("#v-msg"), status === "approved" ? "ອະນຸມັດແລ້ວ — ຜູ້ໃຊ້ໄດ້ VIP ແລະນັບວັນແລ້ວ" : "ປະຕິເສດແລ້ວ", "ok");
+      } catch (e) { el.querySelectorAll("button").forEach((b) => (b.disabled = false)); note(msg, errText(e), "err"); }
+    };
+    el.querySelector("[data-ok]").onclick = () => decide("approved");
+    el.querySelector("[data-no]").onclick = () => decide("rejected");
+  });
 }
 
 /* ===== ເລີ່ມຕົ້ນ ===== */
