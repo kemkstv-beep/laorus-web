@@ -1080,6 +1080,40 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
         x.onclick=function(e){e.stopPropagation();if(confirm('ລຶບຮູບນີ້ອອກຈາກຄັງ? (ບັດທີ່ໃຊ້ຮູບນີ້ຢູ່ຈະບໍ່ເຫັນຮູບອີກ)')){BGL.remove(r.id);drawLib()}};
         w.appendChild(b);w.appendChild(x);libBox.appendChild(w)})}
     sec('🗂 ຄັງຮູບພື້ນຫຼັງຂອງຂ້ອຍ (ຖືກຈື່ໄວ້ຖາວອນ)');bx.appendChild(libBox);if(BGL)BGL.ready().then(drawLib);else drawLib();
+    /* 🔎 ຊອກຮູບຈາກອິນເຕີເນັດຫຼາຍໆຮູບ ແລ້ວເກັບໃສ່ຄັງ (Wikimedia Commons + Openverse ສະເພາະໃບອະນຸຍາດໃຊ້ເຊີງພານິດໄດ້) */
+    (function(){
+      var box=el('details');box.style.cssText='border:1px solid var(--line);border-radius:10px;padding:8px';
+      var sm=el('summary',null,'🔎 ຊອກຮູບຈາກອິນເຕີເນັດໃສ່ຄັງ (ອັດຕະໂນມັດ)');sm.style.cssText='cursor:pointer;font-weight:650';box.appendChild(sm);
+      var ta=document.createElement('textarea');ta.rows=3;ta.placeholder='ພິມຄຳຄົ້ນຫາ ແຖວລະຄຳ (ອັງກິດ/ລັດເຊຍ ໄດ້ຜົນດີສຸດ) ເຊັ່ນ\nmarket\nairport\nпарк';ta.style.cssText='width:100%;margin-top:6px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)';
+      var row=el('div');row.style.cssText='display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap';
+      var nn=document.createElement('select');[3,5,10,20].forEach(function(n){var o=document.createElement('option');o.value=n;o.textContent=n+' ຮູບ/ຄຳ';if(n===5)o.selected=true;nn.appendChild(o)});
+      var go=el('button',null,'⬇ ຊອກ ແລະ ເກັບໃສ່ຄັງ');go.type='button';var msg=el('div');msg.style.cssText='font-size:13px;margin-top:6px;white-space:pre-wrap;color:var(--muted)';
+      row.appendChild(nn);row.appendChild(go);box.appendChild(ta);box.appendChild(row);box.appendChild(msg);
+      box.appendChild(el('div',null,'ຮູບມາຈາກ Wikimedia Commons / Openverse (ໃບອະນຸຍາດເປີດ ເຊັ່ນ CC). ຊື່ແຫຼ່ງ ແລະ ໃບອະນຸຍາດບັນທຶກໄວ້ໃນຊື່ຮູບ — ກວດກ່ອນໃຊ້ເຊີງພານິດ ບາງໃບຕ້ອງໃສ່ເຄຣດິດ.')).style.cssText='font-size:12px;color:var(--muted);margin-top:6px';
+      function getJ(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch('/api/web?u='+encodeURIComponent(u)).then(function(r){return r.json()})})}
+      function getB(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob()}).catch(function(){return fetch('/api/web?u='+encodeURIComponent(u)).then(function(r){if(!r.ok)throw 0;return r.blob()})})}
+      function strip(h){return String(h||'').replace(/<[^>]*>/g,'').trim()}
+      function commons(q,n){return getJ('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit='+(n*3)+'&gsrsearch='+encodeURIComponent(q+' filetype:bitmap')+'&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=1000&format=json&origin=*').then(function(d){
+        var P=d&&d.query&&d.query.pages?Object.keys(d.query.pages).map(function(k){return d.query.pages[k]}):[];
+        return P.map(function(p){var i=(p.imageinfo||[])[0];if(!i||!/^image\/(jpeg|png)$/.test(i.mime||''))return null;var m=i.extmetadata||{};
+          return {url:i.thumburl||i.url,label:'Commons: '+strip(p.title).replace(/^File:/,'').slice(0,50)+' ['+strip((m.LicenseShortName||{}).value)+']'}}).filter(Boolean).slice(0,n)}).catch(function(){return []})}
+      function openv(q,n){return getJ('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q)+'&page_size='+n+'&license_type=commercial&mature=false').then(function(d){
+        return((d&&d.results)||[]).map(function(r){return {url:r.thumbnail||r.url,alt:r.url,label:'Openverse: '+strip(r.title).slice(0,40)+' ['+String(r.license||'').toUpperCase()+' '+(r.creator?'by '+strip(r.creator).slice(0,30):'')+']'}}).slice(0,n)}).catch(function(){return []})}
+      function shrink(blob){return new Promise(function(res,rej){var u=URL.createObjectURL(blob),im=new Image();im.onload=function(){var k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};im.onerror=function(){URL.revokeObjectURL(u);rej()};im.src=u})}
+      go.onclick=function(){
+        if(!BGL){msg.textContent='ຄັງຮູບໃຊ້ບໍ່ໄດ້ໃນເບຣາວເຊີນີ້';return}
+        var qs=ta.value.split(/\n/).map(function(s){return s.trim()}).filter(Boolean).slice(0,30);if(!qs.length){msg.textContent='ພິມຄຳຄົ້ນຫາກ່ອນ';return}
+        var n=+nn.value,tot=0,fail=0,log=[];go.disabled=true;
+        (function nextQ(i){
+          if(i>=qs.length){go.disabled=false;msg.textContent='✅ ສຳເລັດ: ເກັບ '+tot+' ຮູບ'+(fail?' · ຂ້າມ '+fail+' ຮູບທີ່ໂຫຼດບໍ່ໄດ້':'')+'\n'+log.join('\n')+(tot?'':'\n(ຖ້າໄດ້ 0 ຮູບ: ກວດອິນເຕີເນັດ ຫຼືລອງຄຳເປັນພາສາອັງກິດ)');drawLib();return}
+          msg.textContent='ກຳລັງຊອກ "'+qs[i]+'" ('+(i+1)+'/'+qs.length+') · ເກັບແລ້ວ '+tot;
+          Promise.all([commons(qs[i],n),openv(qs[i],n)]).then(function(R){
+            var L=[];for(var j=0;j<n;j++){if(R[0][j])L.push(R[0][j]);if(R[1][j])L.push(R[1][j])}L=L.slice(0,n);var got=0;
+            (function nextI(k){if(k>=L.length){log.push('• '+qs[i]+': '+got+' ຮູບ');nextQ(i+1);return}
+              getB(L[k].url).then(shrink).then(function(d){return BGL.add(d,qs[i]+' · '+L[k].label)}).then(function(){got++;tot++;drawLib()}).catch(function(){
+                if(!L[k].alt)return fail++;return getB(L[k].alt).then(shrink).then(function(d){return BGL.add(d,qs[i]+' · '+L[k].label)}).then(function(){got++;tot++}).catch(function(){fail++})}).then(function(){nextI(k+1)})})(0)})})(0)};
+      bx.appendChild(box)})();
+
     /* ຂໍ້ຄວາມ */
     sec('✍️ ຂໍ້ຄວາມ ແລະ ຟອນ (ແຕ່ລະແຖບ)');
     var fontOpts=document.getElementById('edfont'),rows=[];
