@@ -1,7 +1,7 @@
 "use strict";
 /* Read-only GET relay for the Office "no-AI" search (translate / example sentences / free-licence photos).
    Only fixed public hosts are allowed; no cookies, no secrets, nothing is stored or logged. */
-const OK = new Set(["translate.googleapis.com", "api.mymemory.translated.net", "lingva.ml", "tatoeba.org", "commons.wikimedia.org", "api.openverse.org", "upload.wikimedia.org"]);
+const OK = new Set(["translate.googleapis.com", "api.mymemory.translated.net", "lingva.ml", "tatoeba.org", "commons.wikimedia.org", "api.openverse.org", "upload.wikimedia.org", "en.wiktionary.org"]);
 module.exports = async (req, res) => {
   const send = (c, t, ct) => { res.statusCode = c; res.setHeader("Content-Type", ct || "application/json; charset=utf-8"); res.end(typeof t === "string" || Buffer.isBuffer(t) ? t : JSON.stringify(t)); };
   res.setHeader("Access-Control-Allow-Origin", "*");

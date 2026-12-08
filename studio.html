@@ -50,6 +50,44 @@ h1{font-size:22px;font-weight:700;letter-spacing:.2px}
   };
 })();</script>
 
+<script id="lr-read-cands">(function(){
+var LAOC={"б":"ບ","в":"ວ","г":"ກ","д":"ດ","ж":"ຊ","з":"ຊ","к":"ກ","л":"ລ","м":"ມ","н":"ນ","п":"ປ","р":"ຣ","с":"ສ","т":"ຕ","ф":"ຟ","х":"ຄ","ц":"ຕສ","ч":"ຈ","ш":"ຊ","щ":"ຊ","й":"ຍ"};
+var LAOV={"а":["","າ",""],"я":["","າ","ຢ"],"о":["ໂ","","" ],"у":["","ູ",""],"ю":["","ູ","ຢ"],"ы":["","ີ",""],"и":["","ີ",""],"э":["ເ","",""],"е":["ເ","","ຢ"],"ё":["ໂ","","ຢ"]};
+function ru2lo(s,full){return String(s||"").replace(/[А-Яа-яЁё]+/g,w=>{w=w.toLowerCase();const isV=c=>!!LAOV[c],ch=[...w].filter(c=>c!=="ь"&&c!=="ъ"),nv=ch.filter(isV).length;let out="",i=0,vi=0;const runs=[];let cur="";
+for(const c of ch){if(isV(c)){runs.push({c:cur,v:c});cur=""}else cur+=c}const tail=cur;
+const cons=x=>[...x].map(c=>LAOC[c]||c);
+runs.forEach((r,k)=>{let on=cons(r.c),co=[];const nxt=runs[k+1];vi++;
+if(on.length>1&&k>0){co=[on[0]];on=on.slice(1)}
+if(k>0&&co.length){out+=co.join("")}
+let[pre,post,gl]=LAOV[r.v];if(!full&&r.v==="о"&&nv>1&&vi<nv){pre="";post="າ"}
+if(!on.length){if(r.v==="а"||r.v==="о"&&!pre)out+="ອາ";else if(r.v==="я")out+="ຢາ";else if(r.v==="ю")out+="ຢູ";else if(r.v==="у")out+="ອູ";else if(r.v==="ы"||r.v==="и")out+="ອີ";else if(r.v==="э")out+="ເອ";else if(r.v==="е")out+="ເຢ";else if(r.v==="ё")out+="ໂຢ";else if(r.v==="о")out+="ໂອ"}
+else{if(r.v==="е"||r.v==="ё")gl="";const last=on.pop();out+=on.join("")+pre+last+gl+post}});
+out+=cons(tail).join("");return out})}
+
+/* IPA -> ອັກສອນລາວ (ປະມານ) */
+var IC={"p":"ປ","b":"ບ","t":"ຕ","d":"ດ","k":"ກ","g":"ກ","f":"ຟ","v":"ວ","s":"ສ","z":"ຊ","ʃ":"ຊ","ʒ":"ຊ","ɕ":"ຊ","ʑ":"ຊ","x":"ຄ","m":"ມ","n":"ນ","l":"ລ","r":"ຣ","j":"ຍ","w":"ວ","h":"ຮ","ɡ":"ກ","ɫ":"ລ","ɾ":"ຣ","ʐ":"ຊ","ɣ":"ກ"};
+var IV={"a":["","າ"],"ɐ":["","າ"],"ə":["","າ"],"ɑ":["","າ"],"æ":["","າ"],"i":["","ີ"],"ɨ":["","ີ"],"ɪ":["","ີ"],"ʲi":["","ີ"],"u":["","ູ"],"ʊ":["","ູ"],"ʉ":["","ູ"],"e":["ເ",""],"ɛ":["ເ",""],"ɘ":["ເ",""],"o":["ໂ",""],"ɔ":["ໂ",""],"ɵ":["ໂ",""]};
+function ipa2lo(ipa){var s=String(ipa||"").replace(/[\[\]\/ˈˌ.ʲʷːˑ‿˳̥̯̩̃]/g,"").replace(/͡|͜/g,"").normalize("NFD").replace(/[̀-ͯ]/g,"");
+  s=s.replace(/tɕ/g,"ຈ").replace(/ts/g,"ຕສ").replace(/dʐ|dʒ|dz/g,"ຈ").replace(/tʃ/g,"ຈ").replace(/ʂ/g,"ຊ");
+  var tk=[...s],out="",pend=[],hasV=false;
+  function flush(v){var pre=v?v[0]:"",post=v?v[1]:"";if(!pend.length){out+=v?(pre?pre+"ອ":"ອ")+post:"";return}
+    var last=pend.pop();out+=pend.join("")+pre+last+post;pend=[]}
+  tk.forEach(function(c){if(IV[c]){hasV=true;flush(IV[c])}else if(IC[c])pend.push(IC[c]);else if(/[຀-໿]/.test(c))pend.push(c)});
+  out+=pend.join("");return out}
+function strip(h){return String(h||"").replace(/<[^>]*>/g,"").trim()}
+function getJ(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch("/api/web?u="+encodeURIComponent(u)).then(function(r){return r.json()})})}
+function wikt(w){return getJ("https://en.wiktionary.org/w/api.php?action=parse&prop=text&format=json&origin=*&redirects=1&page="+encodeURIComponent(w)).then(function(d){
+  var h=d&&d.parse&&d.parse.text&&d.parse.text["*"]||"";var k=h.indexOf('id="Russian"');if(k<0)return[];var e=h.indexOf("<h2",k+10);var sec=h.slice(k,e<0?h.length:e);
+  var out=[],re=/class="IPA[^"]*"[^>]*>([^<]+)</g,m;while((m=re.exec(sec))&&out.length<4){var x=strip(m[1]);if(/^\[.*\]$/.test(x)&&out.indexOf(x)<0)out.push(x)}return out}).catch(function(){return[]})}
+/* ຄືນລາຍການຄຳອ່ານລາວ (ອັກສອນລາວເທົ່ານັ້ນ) ໃຫ້ປຽບທຽບ: [{txt,src}] */
+function readCands(ru,known){ru=String(ru||"").trim();var out=[],seen={};
+  function add(txt,src){txt=String(txt||"").trim();if(!txt||!/[຀-໿]/.test(txt)||/[A-Za-zА-Яа-яЁё]/.test(txt)||seen[txt])return;seen[txt]=1;out.push({txt:txt,src:src})}
+  (known||[]).forEach(function(k){add(k.pron,"ຈາກບັດອື່ນໃນແອັບ")});
+  add(ru2lo(ru),"ກົດຕາມຕົວອັກສອນລັດເຊຍ");add(ru2lo(ru,1),"ກົດ (ອອກສຽງ ໂ ເຕັມ)");
+  if(!/\s/.test(ru))return wikt(ru.toLowerCase()).then(function(L){L.forEach(function(x){add(ipa2lo(x),"Wiktionary IPA "+x)});return out});
+  return Promise.resolve(out)}
+window.__lrRead={ru2lo:ru2lo,ipa2lo:ipa2lo,readCands:readCands};
+})();</script>
 <script id="lr-img-search">(function(){
   /* ຊອກຮູບຈາກອິນເຕີເນັດ (Wikimedia Commons + Openverse ໃບອະນຸຍາດເຊີງພານິດ) ໃຫ້ແຕ່ລະຄຳ ແລ້ວເກັບໃສ່ຄັງ — ຄຳທີ່ເຄີຍຊອກແລ້ວໃຊ້ຮູບເດີມຈາກຄັງ ບໍ່ໂຫຼດຊ້ຳ */
   function getJ(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch('/api/web?u='+encodeURIComponent(u)).then(function(r){return r.json()})})}
@@ -1171,6 +1209,19 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
       function nb(t,al,fn){var b=el('button',null,t);b.type='button';b.setAttribute('aria-label',al+' ແຖບ '+(k+1));b.style.cssText='min-width:44px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:700 16px system-ui;cursor:pointer';b.onclick=function(){fn();autoPv()};r3.appendChild(b)}
       nb('◀','ຍ້າຍຊ້າຍ',function(){it.x-=st.W*.02});nb('▶','ຍ້າຍຂວາ',function(){it.x+=st.W*.02});nb('▲','ຍ້າຍຂຶ້ນ',function(){it.y-=st.H*.015});nb('▼','ຍ້າຍລົງ',function(){it.y+=st.H*.015});
       nb('A−','ຫຍໍ້',function(){it.s=Math.max(8,it.s*.92)});nb('A+','ຂະຫຍາຍ',function(){it.s=it.s*1.08});
+      var isLao=/[຀-໿]/.test(ta.value)&&!/[А-Яа-яЁё]/.test(ta.value),prevCy=k>0&&/[А-Яа-яЁё]/.test(texts[k-1].v||'');
+      if(isLao&&prevCy&&window.__lrRead){var rb=el('button',null,'🔤 ຊອກຄຳອ່ານໃຫ້ປຽບທຽບ');rb.type='button';rb.style.cssText='min-height:42px;border-radius:8px;border:1px solid var(--accent);background:var(--mono);color:var(--fg);font-weight:650;cursor:pointer';
+        var rl=el('div');rl.style.cssText='display:flex;flex-direction:column;gap:6px';
+        rb.onclick=function(){var ruT=(texts[k-1].v||'').split(/\n/)[0].trim(),cur=rows[k-1]?rows[k-1].ta.value.split(/\n/)[0].trim():ruT;ruT=cur||ruT;rl.textContent='';rb.disabled=true;rl.appendChild(el('div',null,'ກຳລັງຊອກ...'));
+          var known=[];try{(typeof data!=='undefined'?data:[]).forEach(function(d){if(d&&d.ru&&d.pron&&String(d.ru).trim().toLowerCase()===ruT.toLowerCase())known.push({pron:d.pron})})}catch(e){}
+          window.__lrRead.readCands(ruT,known).then(function(L){rb.disabled=false;rl.textContent='';
+            var curV=ta.value.trim();if(curV)L.unshift({txt:curV,src:'ປັດຈຸບັນໃນບັດ'});
+            if(!L.length){rl.appendChild(el('div',null,'ບໍ່ພົບຄຳອ່ານ'));return}
+            L.forEach(function(c){var b=document.createElement('button');b.type='button';b.style.cssText='text-align:left;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--mono);color:var(--fg);cursor:pointer;display:flex;flex-direction:column;gap:2px';
+              var a1=el('b',null,c.txt);a1.style.fontSize='18px';var a2=el('span',null,c.src);a2.style.cssText='font-size:12px;color:var(--muted)';b.appendChild(a1);b.appendChild(a2);
+              b.onclick=function(){ta.value=c.txt;try{ta.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}autoPv();Array.prototype.forEach.call(rl.children,function(x){x.style.borderColor='var(--line)'});b.style.borderColor='var(--accent)'};rl.appendChild(b)});
+            var cp=el('div',null,'ເລືອກອັນທີ່ຖືກ — ຫຼືແກ້ເອງໃນຊ່ອງຂ້າງເທິງ. ຄຳອ່ານທີ່ຄຳນວນໃຫ້ເປັນຄ່າປະມານ ກວດກ່ອນໃຊ້.');cp.style.cssText='font-size:12px;color:var(--muted)';rl.appendChild(cp)})};
+        box.appendChild(ta);box.appendChild(rb);box.appendChild(rl);box.appendChild(r2);box.appendChild(r3);bx.appendChild(box);rows.push({it:it,ta:ta,fs:fs,ci:ci,cd:function(){return cdirty},fd:function(){return fdirty},setC:function(v){ci.value=v;cdirty=true}});return}
       box.appendChild(ta);box.appendChild(r2);box.appendChild(r3);bx.appendChild(box);rows.push({it:it,ta:ta,fs:fs,ci:ci,cd:function(){return cdirty},fd:function(){return fdirty},setC:function(v){ci.value=v;cdirty=true}})});
     bgs.onchange=function(){bgc.style.display=bgs.value==='color'?'':'none';var b=BGM[bgs.value];if(b&&b[2]&&confirm('ປ່ຽນສີຕົວໜັງສືໃຫ້ເຂົ້າກັບພື້ນຫຼັງນີ້ນຳບໍ?'))rows.forEach(function(r){r.setC(b[2])})};
     var brl=el('label');brl.style.cssText='display:flex;gap:8px;align-items:center;font-size:14px;line-height:1.8;flex-wrap:wrap';
