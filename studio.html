@@ -1135,6 +1135,21 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
             (function nextI(k){if(k>=L.length){log.push('• '+qs[i]+': '+got+' ຮູບ');nextQ(i+1);return}
               getB(L[k].url).then(shrink).then(function(d){return BGL.add(d,qs[i]+' · '+L[k].label)}).then(function(){got++;tot++;drawLib()}).catch(function(){
                 if(!L[k].alt)return fail++;return getB(L[k].alt).then(shrink).then(function(d){return BGL.add(d,qs[i]+' · '+L[k].label)}).then(function(){got++;tot++}).catch(function(){fail++})}).then(function(){nextI(k+1)})})(0)})})(0)};
+      /* 🔍 ຊອກ ແລ້ວສະແດງຮູບໃຫ້ເລືອກທັນທີ — ກົດຮູບໃດ ຮູບນັ້ນຖືກໃສ່ເປັນພື້ນຫຼັງບັດ ແລະເກັບໃສ່ຄັງ */
+      try{var t0=(texts[0]&&texts[0].v||'').split(/\n/)[0].trim();if(t0&&!ta.value)ta.value=t0}catch(e){}
+      var sb=el('button',null,'🔍 ຊອກ ແລະ ສະແດງຮູບ');sb.type='button';sb.style.fontWeight='650';row.insertBefore(sb,go);
+      var grid=el('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:8px';box.appendChild(grid);
+      sb.onclick=function(){var q=ta.value.split(/\n/).map(function(s){return s.trim()}).filter(Boolean)[0];if(!q){msg.textContent='ພິມຄຳຄົ້ນຫາກ່ອນ';return}
+        grid.textContent='';sb.disabled=true;msg.textContent='ກຳລັງຊອກ "'+q+'"...';var n=Math.max(4,+nn.value||5);
+        Promise.all([commons(q,n),openv(q,n)]).then(function(R){var L=[];for(var j=0;j<n;j++){if(R[0][j])L.push(R[0][j]);if(R[1][j])L.push(R[1][j])}
+          sb.disabled=false;if(!L.length){msg.textContent='ບໍ່ພົບຮູບ — ລອງຄຳພາສາອັງກິດ ຫຼືລັດເຊຍ';return}
+          msg.textContent='ພົບ '+L.length+' ຮູບ — ກົດຮູບທີ່ຢາກໃຊ້ ຈະໃສ່ເປັນພື້ນຫຼັງທັນທີ';
+          L.forEach(function(c){var b=document.createElement('button');b.type='button';b.title=c.label;b.style.cssText='padding:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:#000;cursor:pointer;aspect-ratio:1/1';
+            var im=document.createElement('img');im.loading='lazy';im.referrerPolicy='no-referrer';im.src=c.url;im.style.cssText='width:100%;height:100%;object-fit:cover;display:block';im.onerror=function(){b.remove()};b.appendChild(im);
+            b.onclick=function(){b.style.borderColor='var(--accent)';msg.textContent='ກຳລັງໃສ່ຮູບ...';
+              getB(c.url).then(shrink).catch(function(){if(!c.alt)throw 0;return getB(c.alt).then(shrink)}).then(function(d){return BGL.add(d,q+' · '+c.label).then(function(id){applyBg(d,id);drawLib();msg.textContent='✅ ໃສ່ເປັນພື້ນຫຼັງແລ້ວ ແລະເກັບໃສ່ຄັງ ('+c.label+')'})}).catch(function(){msg.textContent='ໂຫຼດຮູບນີ້ບໍ່ໄດ້ ລອງຮູບອື່ນ';b.style.borderColor='var(--line)'})};
+            grid.appendChild(b)})}).catch(function(){sb.disabled=false;msg.textContent='ຊອກບໍ່ສຳເລັດ ກວດອິນເຕີເນັດ'})};
+      box.open=true;
       bx.appendChild(box)})();
 
     /* ຂໍ້ຄວາມ */
