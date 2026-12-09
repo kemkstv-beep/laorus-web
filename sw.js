@@ -1,5 +1,5 @@
 /* LaoRus offline support. Keep the cache version in sync with index.html. */
-const CACHE_NAME = "laorus-offline-v56";
+const CACHE_NAME = "laorus-offline-v57";
 const APP_CACHE_PREFIX = "laorus-offline-v";
 
 self.addEventListener("install", (event) => {

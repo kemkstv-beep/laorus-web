@@ -1076,7 +1076,7 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
       var cap=el('div',null,'#'+String(f.no!=null?f.no:i+1).padStart(3,'0'));cap.style.cssText='font-size:12px;color:var(--muted);margin:4px 0 2px';c.appendChild(cap);
       var br=el('div');br.style.cssText='display:flex;gap:6px';
       var b=el('button','copy small','📤 ບັນທຶກ');b.type='button';b.style.flex='1';b.onclick=function(){share([fl[i]])};br.appendChild(b);
-      if(f.st){var eb=el('button','copy small','✏️ ແກ້');eb.type='button';eb.style.flex='1';eb.onclick=function(){editCard(f,i,im,fl)};br.appendChild(eb)}
+      if(f.st||f.wall){var eb=el('button','copy small','✏️ ແກ້');eb.type='button';eb.style.flex='1';eb.onclick=function(){if(f.wall)wEditFile(f,i,im,fl);else editCard(f,i,im,fl)};br.appendChild(eb)}
       c.appendChild(br);
       g.appendChild(c)});
     o.appendChild(g);document.body.appendChild(o)}
@@ -2091,6 +2091,7 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
   /* ===== 🧱 ຄຳຄົມແບບຂຽນໃສ່ຝາ / ປ້າຍເຈ້ຍແຂງ ===== */
   var WTPL=[
     {id:'wall',name:'🧱 ຝາປູນ (ພົ່ນສີ)',src:'proc:wall',rect:[.2,.22,.8,.7],color:'#0d0d0d',rot:-.05,mul:1,jit:1},
+    {id:'rs0',name:'🪧 ປ້າຍໃຫຍ່ — ຈັດຕຸລັດແດງ (ຂຽນໄດ້ຫຼາຍ)',src:'img/tpl/rs0.jpg',rect:[.14,.355,.865,.725],color:'#2b1c10',rot:0,mul:1},
     {id:'rs1',name:'🪧 ປ້າຍ — ຈັດຕຸລັດແດງ (ໃກ້)',src:'img/tpl/rs1.jpg',rect:[.215,.275,.795,.57],color:'#2b1c10',rot:0,mul:1},
     {id:'rs2',name:'🪧 ປ້າຍ — ຈັດຕຸລັດແດງ (ໄກ)',src:'img/tpl/rs2.jpg',rect:[.345,.285,.665,.44],color:'#2b1c10',rot:0,mul:1},
     {id:'st',name:'🪧 ປ້າຍ — ຖະໜົນລະດູໜາວ',src:'img/tpl/st.jpg',rect:[.40,.49,.77,.71],color:'#2b1c10',rot:-.012,mul:1}];
@@ -2114,108 +2115,179 @@ window.ChalkArt={b:-1,c:-1,draw:draw,load:load,NB:BR.length,NC:IL.length,bn:BR.m
     if(!best){var f2=w0+' 10px '+fam;best={s:10,L:wWrap(g,text,f2,rw),f:f2}}return best}
   function wLum(g,x,y,w,h){try{var d=g.getImageData(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h))).data,s=0,n=0;for(var i=0;i<d.length;i+=16){s+=.3*d[i]+.59*d[i+1]+.11*d[i+2];n++}return s/n}catch(e){return 128}}
   function wSeed(n){var x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
-  /* ແຕ້ມ 1 ຮູບ: tpl{img,rect,color,rot,mul,jit}, q{ru,pron,mean}, o{cap,lower,idx} → canvas */
+  /* ===== ຕົວເລືອກ ແລະ ຟອນ ===== */
+  var WFONTS=[['Neucha','✍️ ມືຂຽນ (Neucha)'],['Marck Script','🖋 ລາຍມື (Marck Script)'],['Caveat','🖍 ມາກເກີ (Caveat)'],['Russo One','🅱 ໜາ (Russo One)'],['Playfair Display','📖 Serif (Playfair)'],['Comic Sans MS','💬 Comic'],['system-ui','🔤 ມາດຕະຖານ']];
+  var WLF=[['"Noto Sans Lao","Noto Sans Lao Looped",system-ui,sans-serif','ລາວ Sans'],['"Noto Serif Lao","Noto Sans Lao",serif','ລາວ Serif'],['"Noto Sans Lao Looped","Noto Sans Lao",sans-serif','ລາວ Looped']];
+  var WCOL=[['auto','ອັດຕະໂນມັດ'],['#0d0d0d','ດຳ'],['#2b1c10','ນ້ຳຕານເຂັ້ມ'],['#f5f5f5','ຂາວ'],['#b3261e','ແດງ'],['#1d3f8a','ຟ້າເຂັ້ມ'],['custom','ເລືອກເອງ…']];
+  var WLAY=[['board','ທຸກຢ່າງຢູ່ໃນປ້າຍ (ລັດເຊຍ + ຄຳອ່ານ + ລາວ)'],['cap','ລັດເຊຍໃນປ້າຍ · ຄຳອ່ານ/ລາວ ລຸ່ມຮູບ'],['ru','ສະເພາະລັດເຊຍ']];
+  function wFamFont(n){return n==='system-ui'?'system-ui,"Noto Sans",sans-serif':(n==='Comic Sans MS'?'"Comic Sans MS","Comic Neue",cursive,sans-serif':'"'+n+'",Neucha,"Comic Sans MS",cursive,sans-serif')}
+  var WG={font:'Neucha',lfont:WLF[0][0],color:'auto',ccol:'#2b1c10',scale:1,layout:'board',lower:true,show:{ru:1,pron:1,mean:1}};
+  try{var _g=JSON.parse(localStorage.getItem('lr-wall-o')||'null');if(_g)for(var _k in _g)WG[_k]=_g[_k]}catch(e){}
+  function wSaveG(){try{localStorage.setItem('lr-wall-o',JSON.stringify(WG))}catch(e){}}
+  function wFont(){return new Promise(function(res){try{if(!document.getElementById('wfont')){var l=document.createElement('link');l.id='wfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Neucha&family=Marck+Script&family=Caveat:wght@700&family=Russo+One&family=Playfair+Display:wght@700&display=swap';document.head.appendChild(l)}
+    var d=setTimeout(res,2500);Promise.all(['Neucha','Marck Script','Caveat','Russo One','Playfair Display'].map(function(f){return document.fonts.load('48px "'+f+'"','абв')})).then(function(){clearTimeout(d);res()},function(){clearTimeout(d);res()})}catch(e){res()}})}
+  /* ແຕ້ມ 1 ຮູບ: tpl, im, q{ru,pron,mean}, o{font,lfont,color,ccol,scale,layout,lower,show,idx} → canvas */
   function wDraw(tpl,im,q,o){
+    o=o||WG;var sh=o.show||{ru:1,pron:1,mean:1};
     var W=Math.min(1080,im.naturalWidth),H=Math.round(im.naturalHeight*W/im.naturalWidth),c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
     g.drawImage(im,0,0,W,H);
-    var r=tpl.rect,rx=r[0]*W,ry=r[1]*H,rw=(r[2]-r[0])*W,rh=(r[3]-r[1])*H,txt=String(q.ru||'').trim();
-    if(o.lower){txt=txt.replace(/[.。]+$/,'');txt=txt.charAt(0).toLowerCase()+txt.slice(1)}
-    var lum=wLum(g,rx,ry,rw,rh),col=tpl.color||(lum>130?'#0d0d0d':'#f5f5f5');
-    if(!tpl.color&&lum<=130)col='#f5f5f5';
-    var fit=wFit(g,txt,rw,rh,WF,'700'),lh=fit.s*1.16,tot=lh*fit.L.length;
+    var r=tpl.rect,rx=r[0]*W,ry=r[1]*H,rw=(r[2]-r[0])*W,rh=(r[3]-r[1])*H,ru=String(q.ru||'').trim();
+    if(o.lower){ru=ru.replace(/[.。]+$/,'');ru=ru.charAt(0).toLowerCase()+ru.slice(1)}
+    var lum=wLum(g,rx,ry,rw,rh),col;
+    if(o.color&&o.color!=='auto')col=o.color==='custom'?(o.ccol||'#000'):o.color;else col=tpl.color||(lum>130?'#0d0d0d':'#f5f5f5');
+    var RF=wFamFont(o.font||'Neucha'),LFm=o.lfont||LF,sc=Math.max(.4,Math.min(1,o.scale||1));
+    var blocks=[];if(sh.ru!==0&&ru)blocks.push({k:'ru',t:ru,fam:RF,w:'700',wt:1});
+    if(o.layout==='board'){if(sh.pron!==0&&q.pron)blocks.push({k:'pron',t:q.pron,fam:LFm,w:'600',wt:.38});if(sh.mean!==0&&q.mean)blocks.push({k:'mean',t:q.mean,fam:LFm,w:'700',wt:.5})}
+    var tw=blocks.reduce(function(a,b){return a+b.wt},0)||1,gap=blocks.length>1?rh*.035:0,avail=rh-gap*(blocks.length-1),ruS=0;
+    blocks.forEach(function(b){b.h=avail*b.wt/tw;b.fit=wFit(g,b.t,rw,b.h,b.fam,b.w);if(b.k==='ru')ruS=b.fit.s});
+    blocks.forEach(function(b){if(b.k!=='ru'&&ruS&&b.fit.s>ruS*.62){var s=Math.round(ruS*.62),f=b.w+' '+s+'px '+b.fam;b.fit={s:s,L:wWrap(g,b.t,f,rw),f:f}}});
     g.save();g.translate(rx+rw/2,ry+rh/2);g.rotate(tpl.rot||0);if(tpl.id==='wall')g.transform(1,-.045,0,1,0,0);
-    g.textAlign='center';g.textBaseline='middle';g.font=fit.f;
-    if(tpl.mul)g.globalCompositeOperation='multiply';
-    fit.L.forEach(function(l,i){var y=-tot/2+lh*(i+.5),j=tpl.jit?(wSeed((o.idx||0)*7+i)-.5):0;
-      g.save();g.translate(j*fit.s*.08,y);g.rotate(j*.02);
-      g.fillStyle=col;g.globalAlpha=tpl.mul?.92:1;g.fillText(l,0,0);
-      if(tpl.mul){g.globalAlpha=.35;g.fillText(l,fit.s*.012,fit.s*.01)}
-      g.restore()});
+    g.textAlign='center';g.textBaseline='middle';if(tpl.mul)g.globalCompositeOperation='multiply';
+    var used=blocks.reduce(function(a,b){return a+b.fit.L.length*b.fit.s*1.16*sc},0)+gap*(blocks.length-1),y0=-used/2;
+    blocks.forEach(function(b){var s=b.fit.s*sc,lh=s*1.16,f=b.w+' '+s+'px '+b.fam;g.font=f;
+      b.fit.L.forEach(function(l,i){var y=y0+lh*(i+.5),j=tpl.jit?(wSeed((o.idx||0)*7+i)-.5):0;
+        g.save();g.translate(j*s*.08,y);g.rotate(j*.02);g.fillStyle=col;g.globalAlpha=tpl.mul?.92:1;g.fillText(l,0,0);if(tpl.mul){g.globalAlpha=.35;g.fillText(l,s*.012,s*.01)}g.restore()});
+      y0+=b.fit.L.length*lh+gap});
     g.restore();
-    if(o.cap&&(q.pron||q.mean)){
+    if(o.layout==='cap'&&(q.pron||q.mean)&&(sh.pron!==0||sh.mean!==0)){
       var gh=H*.26,gr=g.createLinearGradient(0,H-gh,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.35,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,.82)');g.fillStyle=gr;g.fillRect(0,H-gh,W,gh);
-      g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#fff';
-      var y=H-gh*.06-(q.pron&&q.mean?0:0),blocks=[];
-      if(q.mean)blocks.push({t:q.mean,s:Math.round(W*.045),w:'700',c:'#ffe9a8'});
-      if(q.pron)blocks.push({t:q.pron,s:Math.round(W*.036),w:'400',c:'#ffffff'});
-      var yy=H-W*.07;blocks.forEach(function(b){var L=wWrap(g,b.t,b.w+' '+b.s+'px '+LF,W*.88).slice(0,3);g.font=b.w+' '+b.s+'px '+LF;g.fillStyle=b.c;
-        yy-=(L.length-1)*b.s*1.35;L.forEach(function(l,i){g.fillText(l,W/2,yy+i*b.s*1.35)});yy-=b.s*1.5});
-    }
+      g.textAlign='center';g.textBaseline='alphabetic';var bl=[];
+      if(q.mean&&sh.mean!==0)bl.push({t:q.mean,s:Math.round(W*.045),w:'700',c:'#ffe9a8'});
+      if(q.pron&&sh.pron!==0)bl.push({t:q.pron,s:Math.round(W*.036),w:'400',c:'#ffffff'});
+      var yy=H-W*.07;bl.forEach(function(b){var f=b.w+' '+b.s+'px '+LFm,L=wWrap(g,b.t,f,W*.88).slice(0,3);g.font=f;g.fillStyle=b.c;yy-=(L.length-1)*b.s*1.35;L.forEach(function(l,i){g.fillText(l,W/2,yy+i*b.s*1.35)});yy-=b.s*1.5})}
     g.font='600 '+Math.round(W*.026)+'px system-ui,sans-serif';g.textAlign='right';g.textBaseline='alphabetic';g.fillStyle='rgba(255,255,255,.75)';g.fillText('LaoRus',W-W*.03,H-W*.022);
     return c}
+  function wSplit(s){var parts=s.split(/\s*\|\s*|\t+|\s+[—–]\s+|\s+-\s+/).map(function(x){return x.trim()}).filter(Boolean),ru='',laos=[];
+    parts.forEach(function(p){if(/[А-Яа-яЁё]/.test(p)&&!/[຀-໿]/.test(p)){ru=ru?ru+' '+p:p}else if(/[຀-໿]/.test(p))laos.push(p.replace(/^[(（]|[)）]$/g,''))});
+    return ru?{ru:ru,pron:laos.length>1?laos[0]:'',mean:laos.length>1?laos[1]:(laos[0]||'')}:null}
   function wParse(text){var out=[],cat='',cur=null,lines=String(text||'').split(/\r?\n/);
+    function push(o){cur={no:0,ru:o.ru,pron:o.pron||'',mean:o.mean||'',cat:cat};out.push(cur)}
     for(var i=0;i<lines.length;i++){var l=lines[i].trim();if(!l)continue;
       if(/^ວິທີ|^ໝາຍເຫດ/.test(l)){cur=null;continue}
       var m;if((m=l.match(/^ໝວດ\s*\d*\s*[:：]?\s*(.+)$/))){cat=m[1].trim();cur=null;continue}
-      if((m=l.match(/^(\d+)\s*[.)]\s*(.+)$/))&&/[А-Яа-яЁё]/.test(m[2])){cur={no:+m[1],ru:m[2].trim(),pron:'',mean:'',cat:cat};out.push(cur);continue}
       if(cur&&(m=l.match(/^ຄຳອ່ານ\s*[:：]\s*(.+)$/))){cur.pron=m[1].trim();continue}
       if(cur&&(m=l.match(/^ຄຳແປ\s*[:：]\s*(.+)$/))){cur.mean=m[1].trim();continue}
-      if(!cur&&/[А-Яа-яЁё]/.test(l)&&!/[຀-໿]/.test(l)){cur={no:out.length+1,ru:l.replace(/^[-•*\d.\s]+/,''),pron:'',mean:'',cat:cat};out.push(cur)}
-    }return out}
+      var body=l,mm=l.match(/^(\d+)\s*[.)]\s*(.+)$/);if(mm&&/[А-Яа-яЁё]/.test(mm[2]))body=mm[2];
+      if(!/[А-Яа-яЁё]/.test(body))continue;
+      if(/[຀-໿]/.test(body)){var sp=wSplit(body);if(sp){push(sp);continue}}
+      push({ru:body.replace(/^[-•*\s]+/,'')})}
+    return out}
+  function wGet(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch('/api/web?u='+encodeURIComponent(u)).then(function(r){return r.json()})})}
+  function wTr(t){return wGet('https://translate.googleapis.com/translate_a/single?client=gtx&sl=ru&tl=lo&dt=t&q='+encodeURIComponent(t)).then(function(d){return((d&&d[0])||[]).map(function(x){return x[0]}).join('').trim()}).catch(function(){return ''})}
+  var WQ=[],wNo=0;
+  try{WQ=JSON.parse(localStorage.getItem('lr-wall-q')||'[]');WQ.forEach(function(q){wNo=Math.max(wNo,q.id||0)})}catch(e){WQ=[]}
+  function wSaveQ(){try{localStorage.setItem('lr-wall-q',JSON.stringify(WQ))}catch(e){}}
+  function wAdd(L,replace){if(replace){WQ=[]}var seen={};WQ.forEach(function(q){seen[q.ru.toLowerCase()]=1});var n=0;
+    L.forEach(function(q){var k=q.ru.toLowerCase();if(seen[k])return;seen[k]=1;q.id=++wNo;q.no=WQ.length+1;WQ.push(q);n++});wSaveQ();return n}
+  function wTplList(){var L=WTPL.slice();try{(window.__lrBg?window.__lrBg.list():[]).forEach(function(r){L.push({id:'lib:'+r.id,name:'ຮູບຄັງ',src:r.src,rect:[.12,.27,.88,.73],color:null,rot:0,mul:0,jit:0,lib:1})})}catch(e){}return L}
+  function wStrip(host,cur,on){host.textContent='';wTplList().forEach(function(t){var b=document.createElement('button');b.type='button';b.title=t.name;b.style.cssText='flex:0 0 auto;width:72px;height:96px;padding:0;border-radius:10px;overflow:hidden;background:#000;border:3px solid '+(t.id===cur?'var(--accent)':'var(--line)')+';cursor:pointer';
+      var im=document.createElement('img');im.src=t.src==='proc:wall'?wProc():t.src;im.style.cssText='width:100%;height:100%;object-fit:cover;display:block';b.appendChild(im);b.onclick=function(){on(t.id)};host.appendChild(b)})}
+  function wOptsUI(host,O,onChange,withSave){
+    function row(label,node){var r=el('label');r.style.cssText='display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)';r.appendChild(document.createTextNode(label));r.appendChild(node);host.appendChild(r);return r}
+    var SS='min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:inherit;padding:0 10px';
+    function sel(opts,val,fn){var s=document.createElement('select');s.style.cssText=SS;opts.forEach(function(o){s.add(new Option(o[1],o[0]))});s.value=val;s.onchange=function(){fn(s.value);if(withSave)wSaveG();onChange()};return s}
+    row('ຮູບແບບການວາງຂໍ້ຄວາມ',sel(WLAY,O.layout,function(v){O.layout=v}));
+    row('ຟອນລັດເຊຍ',sel(WFONTS,O.font,function(v){O.font=v}));
+    row('ຟອນລາວ (ຄຳອ່ານ/ຄຳແປ)',sel(WLF,O.lfont,function(v){O.lfont=v}));
+    var cr=el('div');cr.style.cssText='display:flex;gap:8px';var cp=document.createElement('input');cp.type='color';cp.value=O.ccol||'#2b1c10';cp.style.cssText='width:52px;height:42px;border-radius:8px;border:1px solid var(--line);background:var(--mono);display:'+(O.color==='custom'?'':'none');cp.oninput=function(){O.ccol=cp.value;if(withSave)wSaveG();onChange()};
+    var cs=sel(WCOL,O.color,function(v){O.color=v;cp.style.display=v==='custom'?'':'none'});cs.style.flex='1';cr.appendChild(cs);cr.appendChild(cp);row('ສີຕົວໜັງສື',cr);
+    var sl=document.createElement('input');sl.type='range';sl.min=40;sl.max=100;sl.value=Math.round((O.scale||1)*100);sl.oninput=function(){O.scale=sl.value/100;if(withSave)wSaveG();onChange()};row('ຂະໜາດຕົວໜັງສື (ຫຍໍ້ລົງຈາກພໍດີ)',sl);
+    var tg=el('div');tg.style.cssText='display:flex;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--fg)';
+    [['ru','ລັດເຊຍ'],['pron','ຄຳອ່ານ'],['mean','ຄຳແປລາວ']].forEach(function(p){var l=el('label');l.style.cssText='display:flex;gap:5px;align-items:center';var c=document.createElement('input');c.type='checkbox';c.checked=O.show[p[0]]!==0;c.onchange=function(){O.show[p[0]]=c.checked?1:0;if(withSave)wSaveG();onChange()};l.appendChild(c);l.appendChild(document.createTextNode(p[1]));tg.appendChild(l)});host.appendChild(tg);
+    var lw=el('label');lw.style.cssText='display:flex;gap:6px;align-items:center;font-size:14px';var lc=document.createElement('input');lc.type='checkbox';lc.checked=!!O.lower;lc.onchange=function(){O.lower=lc.checked;if(withSave)wSaveG();onChange()};lw.appendChild(lc);lw.appendChild(document.createTextNode('ຕົວນ້ອຍ ບໍ່ມີຈຸດທ້າຍ (ແບບຂຽນໃສ່ຝາ)'));host.appendChild(lw)}
+  function wTextEd(host,q,onChange){
+    var IS='width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:15px/1.6 system-ui,"Noto Sans Lao",sans-serif';
+    function fld(label,key,rows){var w=el('label');w.style.cssText='display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)';w.appendChild(document.createTextNode(label));var t=document.createElement('textarea');t.rows=rows||2;t.value=q[key]||'';t.style.cssText=IS;t.oninput=function(){q[key]=t.value;if(key==='pron')q.auto=0;onChange()};w.appendChild(t);host.appendChild(w);return t}
+    fld('ຂໍ້ຄວາມລັດເຊຍ','ru',2);var tp=fld('ຄຳອ່ານ (ອັກສອນລາວ)','pron',2);fld('ຄຳແປລາວ','mean',2);
+    var cb=el('button',null,'🔤 ຄຳອ່ານໃຫ້ເລືອກ / ກວດ');cb.type='button';cb.style.cssText='min-height:42px;border-radius:10px;border:1px solid var(--accent);background:var(--mono);color:var(--fg);font-weight:650;cursor:pointer';
+    var cl=el('div');cl.style.cssText='display:flex;flex-direction:column;gap:6px';host.appendChild(cb);host.appendChild(cl);
+    cb.onclick=function(){cl.textContent='ກຳລັງຊອກ...';var ru0=String(q.ru||'').replace(/[.,!?;:«»"“”]/g,' ').replace(/\s+/g,' ').trim();window.__lrRead.readCands(ru0,[]).then(function(L){cl.textContent='';if(q.pron)L.unshift({txt:q.pron,src:'ປັດຈຸບັນ'});
+      L.forEach(function(c){var b=document.createElement('button');b.type='button';b.style.cssText='text-align:left;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--mono);color:var(--fg);cursor:pointer;display:flex;flex-direction:column;gap:2px';var a=el('b',null,c.txt);a.style.fontSize='16px';var s=el('span',null,c.src);s.style.cssText='font-size:12px;color:var(--muted)';b.appendChild(a);b.appendChild(s);
+        b.onclick=function(){q.pron=c.txt;q.auto=0;tp.value=c.txt;onChange();Array.prototype.forEach.call(cl.children,function(x){x.style.borderColor='var(--line)'});b.style.borderColor='var(--accent)'};cl.appendChild(b)});
+      cl.appendChild(el('div',null,'ປະໂຫຍກຍາວ: ໄດ້ແບບກົດຕາມຕົວອັກສອນ (ປະມານ) — ແກ້ເອງໃນຊ່ອງໄດ້ ຖ້າບໍ່ຖືກ'))})}}
+  function wOverlay(z){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:'+z+';background:var(--bg);color:var(--fg);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 40px;display:flex;flex-direction:column;gap:10px';return o}
+  function wBtn(t,fn,st){var b=el('button',null,t);b.type='button';b.style.cssText='min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:inherit;padding:0 12px;cursor:pointer;'+(st||'');b.onclick=fn;return b}
+  function wBox(title){var d=el('div');d.style.cssText='display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px';d.appendChild(el('b',null,title));return d}
+  async function wEditFile(f,i,im,fl){
+    var w=f.wall,q=JSON.parse(JSON.stringify(w.q)),O=JSON.parse(JSON.stringify(w.o)),tid=w.tid;
+    var o=wOverlay(130),top=el('div');top.style.cssText='display:flex;gap:8px;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:3';
+    top.appendChild(el('b',null,'✏️ ແກ້ '+f.name));var tr=el('div');tr.style.cssText='display:flex;gap:8px';
+    tr.appendChild(wBtn('ຍົກເລີກ',function(){o.remove()}));
+    var sv=wBtn('💾 ບັນທຶກ',async function(){var t=wTplList().filter(function(x){return x.id===tid})[0]||WTPL[0];sv.disabled=true;
+      try{var img=await wLoad(t.src),c=wDraw(t,img,q,O),blob=await new Promise(function(r){c.toBlob(r,'image/png')});if(!blob)throw 0;try{URL.revokeObjectURL(f.url)}catch(e){}f.blob=blob;f.url=URL.createObjectURL(blob);f.wall={q:q,o:O,tid:tid};fl[i]=new File([blob],f.name,{type:'image/png'});im.src=f.url;o.remove()}catch(e){sv.disabled=false;pm.textContent='ບັນທຶກບໍ່ສຳເລັດ'}},'background:var(--accent);color:#fff;font-weight:700');tr.appendChild(sv);top.appendChild(tr);o.appendChild(top);
+    var pvw=el('div');pvw.style.cssText='position:sticky;top:56px;z-index:2;background:var(--bg);display:flex;justify-content:center;padding-bottom:6px;border-bottom:1px solid var(--line)';o.appendChild(pvw);var pm=el('div');pm.style.cssText='font-size:13px;color:var(--muted)';o.appendChild(pm);
+    var tm=0;function pv(){clearTimeout(tm);tm=setTimeout(async function(){var t=wTplList().filter(function(x){return x.id===tid})[0]||WTPL[0];try{await wFont();var img=await wLoad(t.src),c=wDraw(t,img,q,O);c.style.cssText='max-width:100%;max-height:40vh;border-radius:8px';pvw.textContent='';pvw.appendChild(c)}catch(e){pm.textContent='ໂຫຼດຮູບບໍ່ໄດ້'}},100)}
+    var b1=wBox('ຮູບພື້ນຫຼັງ');var st=el('div');st.style.cssText='display:flex;gap:8px;overflow-x:auto';b1.appendChild(st);o.appendChild(b1);
+    function ds(){wStrip(st,tid,function(id){tid=id;ds();pv()})}ds();
+    var b2=wBox('ຂໍ້ຄວາມ');wTextEd(b2,q,pv);o.appendChild(b2);
+    var b3=wBox('ຈັດຟອນ / ສີ / ຂະໜາດ');wOptsUI(b3,O,pv,false);o.appendChild(b3);
+    document.body.appendChild(o);pv()}
   async function openWall(){
-    var Q=[],sel={},tid='wall',autoT=false;
-    var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:95;background:var(--bg);color:var(--fg);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 40px;display:flex;flex-direction:column;gap:10px';
-    var CSb='min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:inherit;padding:0 12px;cursor:pointer';
-    function B(t,fn,st){var b=el('button',null,t);b.type='button';b.style.cssText=CSb+(st||'');b.onclick=fn;return b}
-    var top=el('div');top.style.cssText='display:flex;gap:8px;align-items:center;justify-content:space-between';top.appendChild(el('b',null,'🧱 ຄຳຄົມແບບຂຽນໃສ່ຝາ / ປ້າຍ'));top.appendChild(B('✕ ປິດ',function(){o.remove()}));o.appendChild(top);
-    var s1=el('div');s1.style.cssText='display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px';
-    s1.appendChild(el('b',null,'1) ເລືອກຂໍ້ຄວາມ'));
-    var ta=document.createElement('textarea');ta.rows=3;ta.placeholder='ວາງຂໍ້ຄວາມ (ໜຶ່ງປະໂຫຍກລັດເຊຍຕໍ່ແຖວ ຫຼືຮູບແບບ "61. ປະໂຫຍກ / ຄຳອ່ານ: / ຄຳແປ:")';ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:15px/1.6 system-ui,"Noto Sans Lao",sans-serif';
+    var tid=WG.tid||'wall',autoT=false,sel={},open={};
+    var o=wOverlay(95),top=el('div');top.style.cssText='display:flex;gap:8px;align-items:center;justify-content:space-between';top.appendChild(el('b',null,'🧱 ຄຳຄົມແບບຂຽນໃສ່ຝາ / ປ້າຍ'));top.appendChild(wBtn('✕ ປິດ',function(){o.remove()}));o.appendChild(top);
+    var s1=wBox('1) ເພີ່ມ ແລະ ເລືອກຂໍ້ຄວາມ (ເພີ່ມເທື່ອລະ 100–200 ໄດ້)');
+    var ta=document.createElement('textarea');ta.rows=4;ta.placeholder='ວາງຫຼາຍແຖວ — ແບບງ່າຍ:\nпривет, как дела?\nຫຼື: ລັດເຊຍ | ຄຳອ່ານລາວ | ຄຳແປລາວ\nຫຼື: ລັດເຊຍ | ຄຳແປລາວ\nຫຼືຮູບແບບ "61. ປະໂຫຍກ / ຄຳອ່ານ: / ຄຳແປ:"';ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:15px/1.6 system-ui,"Noto Sans Lao",sans-serif';
     var r1=el('div');r1.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
-    var fi=document.createElement('input');fi.type='file';fi.accept='.txt,text/plain';fi.style.display='none';
-    fi.onchange=function(){var f=fi.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){ta.value=String(rd.result||'');load()};rd.readAsText(f)};
-    r1.appendChild(B('📥 ຄຳຄົມ 100 ຄຳຂອງຂ້ອຍ',function(){fetch('data/quotes100.txt').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){ta.value=t;load()}).catch(function(){msg.textContent='ໂຫຼດໄຟລ໌ຄຳຄົມບໍ່ໄດ້'})}));
-    r1.appendChild(B('📄 ເລືອກໄຟລ໌ .txt',function(){fi.click()}));
-    r1.appendChild(B('📋 ໃຊ້ບັດໃນລາຍການ',function(){ta.value=data.filter(function(d){return d&&d.ru}).map(function(d,i){return (i+1)+'. '+d.ru+'\nຄຳອ່ານ: '+(d.pron||'')+'\nຄຳແປ: '+(d.mean||'')}).join('\n\n');load()}));
-    r1.appendChild(B('ອ່ານຂໍ້ຄວາມ ↓',function(){load()},'font-weight:650'));
+    var fi=document.createElement('input');fi.type='file';fi.accept='.txt,text/plain';fi.style.display='none';fi.onchange=function(){var f=fi.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){ta.value=String(rd.result||'')};rd.readAsText(f)};
+    function addFromText(){var L=wParse(ta.value);if(!L.length){msg.textContent='ອ່ານບໍ່ພົບປະໂຫຍກລັດເຊຍ';return}var n=wAdd(L,false);ta.value='';WQ.slice(-n).forEach(function(q){sel[q.id]=1});msg.textContent='ເພີ່ມ '+n+' ປະໂຫຍກ'+(L.length-n?' (ຂ້າມ '+(L.length-n)+' ທີ່ຊ້ຳ)':'');draw();pv();if(n&&WQ.slice(-n).some(function(q){return !q.pron||!q.mean})&&confirm('ເຕີມຄຳອ່ານ/ຄຳແປທີ່ຂາດ ໃຫ້ອັດຕະໂນມັດເລີຍບໍ?'))fillMissing()}
+    r1.appendChild(wBtn('➕ ເພີ່ມເຂົ້າລາຍການ',addFromText,'background:var(--accent);color:#fff;font-weight:700'));
+    r1.appendChild(wBtn('📄 ໄຟລ໌ .txt',function(){fi.click()}));
+    r1.appendChild(wBtn('📥 ຄຳຄົມຕົວຢ່າງ (40)',function(){fetch('data/quotes100.txt').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){ta.value=t;addFromText()}).catch(function(){msg.textContent='ໂຫຼດບໍ່ໄດ້'})}));
+    r1.appendChild(wBtn('🗑 ລ້າງລາຍການ',function(){if(confirm('ລຶບລາຍການທັງໝົດ?')){WQ=[];wSaveQ();sel={};draw();pv()}}));
     s1.appendChild(ta);s1.appendChild(r1);s1.appendChild(fi);
     var fl=document.createElement('input');fl.placeholder='🔎 ກັ່ນຕອງ';fl.style.cssText='width:100%;box-sizing:border-box;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--mono);color:var(--fg);padding:0 10px;font:inherit';
+    var r2=el('div');r2.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+    r2.appendChild(wBtn('ເລືອກທັງໝົດ',function(){vis().forEach(function(q){sel[q.id]=1});draw();pv()}));r2.appendChild(wBtn('ລ້າງການເລືອກ',function(){sel={};draw();pv()}));
+    r2.appendChild(wBtn('✨ ເຕີມຄຳອ່ານ/ຄຳແປທີ່ຂາດ',function(){fillMissing()},'border-color:var(--accent)'));
     var cnt=el('div');cnt.style.cssText='font-size:13px;color:var(--muted)';
-    var list=el('div');list.style.cssText='max-height:36vh;overflow:auto;display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:10px;padding:6px';
-    var r2=el('div');r2.style.cssText='display:flex;gap:8px';r2.appendChild(B('ເລືອກທັງໝົດ',function(){vis().forEach(function(q){sel[q.no+'|'+q.ru]=1});draw()}));r2.appendChild(B('ລ້າງ',function(){sel={};draw()}));
+    var list=el('div');list.style.cssText='max-height:42vh;overflow:auto;display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:10px;padding:6px';
     s1.appendChild(fl);s1.appendChild(r2);s1.appendChild(cnt);s1.appendChild(list);o.appendChild(s1);
-    function key(q){return q.no+'|'+q.ru}
-    function vis(){var f=fl.value.trim().toLowerCase();return Q.filter(function(q){return !f||(q.ru+' '+q.mean+' '+q.cat).toLowerCase().indexOf(f)>=0})}
-    function nsel(){return Q.filter(function(q){return sel[key(q)]})}
-    function draw(){list.textContent='';var V=vis();V.slice(0,400).forEach(function(q){var l=el('label');l.style.cssText='display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:4px';var c=document.createElement('input');c.type='checkbox';c.checked=!!sel[key(q)];c.onchange=function(){if(c.checked)sel[key(q)]=1;else delete sel[key(q)];upd();pv()};
-        l.appendChild(c);var t=el('span',null,q.no+'. '+q.ru);l.appendChild(t);list.appendChild(l)});
-      if(!V.length)list.appendChild(el('div',null,'ຍັງບໍ່ມີຂໍ້ຄວາມ'));upd()}
-    function upd(){cnt.textContent='ພົບ '+Q.length+' ປະໂຫຍກ · ເລືອກແລ້ວ '+nsel().length;go.textContent='🖼 ສ້າງ '+nsel().length+' ຮູບ';go.disabled=!nsel().length}
-    function load(){Q=wParse(ta.value);sel={};Q.slice(0,5).forEach(function(q){sel[key(q)]=1});draw();pv();msg.textContent=Q.length?'':'ອ່ານບໍ່ພົບປະໂຫຍກລັດເຊຍ'}
+    function vis(){var f=fl.value.trim().toLowerCase();return WQ.filter(function(q){return !f||(q.ru+' '+q.mean+' '+q.pron+' '+q.cat).toLowerCase().indexOf(f)>=0})}
+    function nsel(){return WQ.filter(function(q){return sel[q.id]})}
+    function chip(q){var m=[];if(!q.pron)m.push('ຂາດຄຳອ່ານ');else if(q.auto)m.push('ຄຳອ່ານອັດຕະໂນມັດ — ກວດ');if(!q.mean)m.push('ຂາດຄຳແປ');return m.join(' · ')}
+    function draw(){list.textContent='';var V=vis();
+      V.slice(0,300).forEach(function(q){var w=el('div');w.style.cssText='display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding:4px 2px';
+        var l=el('label');l.style.cssText='display:flex;gap:8px;align-items:flex-start;font-size:14px';var c=document.createElement('input');c.type='checkbox';c.checked=!!sel[q.id];c.onchange=function(){if(c.checked)sel[q.id]=1;else delete sel[q.id];upd();pv()};
+        var tx=el('span');tx.style.cssText='flex:1;min-width:0';tx.appendChild(document.createTextNode(q.no+'. '+q.ru));var ch=chip(q);if(ch){var s=el('div',null,'⚠ '+ch);s.style.cssText='font-size:12px;color:#e0a030';tx.appendChild(s)}
+        var eb=el('button',null,open[q.id]?'▲':'✏️');eb.type='button';eb.style.cssText='min-width:44px;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--mono);color:var(--fg);cursor:pointer';eb.onclick=function(){open[q.id]=!open[q.id];draw()};
+        l.appendChild(c);l.appendChild(tx);l.appendChild(eb);w.appendChild(l);
+        if(open[q.id]){var ed=el('div');ed.style.cssText='display:flex;flex-direction:column;gap:6px;padding:6px 0 6px 26px';wTextEd(ed,q,function(){wSaveQ();pv()});
+          ed.appendChild(wBtn('🗑 ລຶບປະໂຫຍກນີ້',function(){WQ=WQ.filter(function(x){return x!==q});wSaveQ();delete sel[q.id];draw();pv()},'color:#e66'));w.appendChild(ed)}
+        list.appendChild(w)});
+      if(!V.length)list.appendChild(el('div',null,'ຍັງບໍ່ມີຂໍ້ຄວາມ — ວາງຂໍ້ຄວາມດ້ານເທິງ ແລ້ວກົດ ➕'));upd()}
+    function upd(){cnt.textContent='ທັງໝົດ '+WQ.length+' ປະໂຫຍກ · ເລືອກແລ້ວ '+nsel().length;go.textContent='🖼 ສ້າງ '+nsel().length+' ຮູບ';go.disabled=!nsel().length}
     fl.oninput=draw;
-    /* 2) ແມ່ແບບ */
-    var s2=el('div');s2.style.cssText='display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px';s2.appendChild(el('b',null,'2) ເລືອກຮູບພື້ນຫຼັງ'));
-    var strip=el('div');strip.style.cssText='display:flex;gap:8px;overflow-x:auto;padding-bottom:4px';s2.appendChild(strip);
-    var r3=el('div');r3.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
-    var ab=document.createElement('input');ab.type='checkbox';var al=el('label');al.style.cssText='display:flex;gap:6px;align-items:center;font-size:14px';al.appendChild(ab);al.appendChild(document.createTextNode('ສະຫຼັບຮູບພື້ນຫຼັງອັດຕະໂນມັດ (ທຸກແມ່ແບບ)'));
-    ab.onchange=function(){autoT=ab.checked};
-    r3.appendChild(B('🔎 ຊອກຮູບຝາ / ປ້າຍ ຈາກອິນເຕີເນັດ ໃສ່ຄັງ',function(){findTpl(this)}));s2.appendChild(r3);s2.appendChild(al);o.appendChild(s2);
-    function tpls(){var L=WTPL.slice();try{(window.__lrBg?window.__lrBg.list():[]).forEach(function(r){L.push({id:'lib:'+r.id,name:'ຮູບຄັງ',src:r.src,rect:[.12,.27,.88,.73],color:null,rot:0,mul:0,jit:0,lib:1})})}catch(e){}return L}
-    function drawStrip(){strip.textContent='';tpls().forEach(function(t){var b=document.createElement('button');b.type='button';b.title=t.name;b.style.cssText='flex:0 0 auto;width:78px;height:104px;padding:0;border-radius:10px;overflow:hidden;background:#000;border:3px solid '+(t.id===tid?'var(--accent)':'var(--line)')+';cursor:pointer';
-        var im=document.createElement('img');im.src=t.src==='proc:wall'?wProc():t.src;im.style.cssText='width:100%;height:100%;object-fit:cover;display:block';b.appendChild(im);b.onclick=function(){tid=t.id;drawStrip();pv()};strip.appendChild(b)})}
+    async function fillMissing(){var T=nsel();if(!T.length)T=WQ.slice();var need=T.filter(function(q){return !q.pron||!q.mean});if(!need.length){msg.textContent='ບໍ່ມີຂໍ້ຄວາມທີ່ຂາດ';return}
+      var n=0,i=0,np=0,nm=0;msg.textContent='ກຳລັງເຕີມ 0 / '+need.length;
+      async function one(){while(i<need.length){var q=need[i++];
+        if(!q.pron){var ru0=String(q.ru).replace(/[.,!?;:«»"“”…]/g,' ').replace(/\s+/g,' ').trim();q.pron=window.__lrRead.ru2lo(ru0);q.auto=1;np++}
+        if(!q.mean){var m=await wTr(q.ru);if(m){q.mean=m;nm++}}
+        n++;if(n%5==0||n==need.length)msg.textContent='ກຳລັງເຕີມ '+n+' / '+need.length}}
+      await Promise.all([one(),one(),one(),one()]);wSaveQ();var left=need.filter(function(q){return !q.mean}).length;
+      msg.textContent='✅ ເຕີມຄຳອ່ານ '+np+' · ຄຳແປ '+nm+(left?' (ຍັງຂາດຄຳແປ '+left+' — ກວດອິນເຕີເນັດ ແລ້ວກົດອີກຄັ້ງ)':'')+'\nຄຳອ່ານອັດຕະໂນມັດມີເຄື່ອງໝາຍ ⚠ — ກົດ ✏️ ເພື່ອກວດ/ເລືອກຄຳອ່ານທີ່ຖືກ';draw();pv()}
+    var s2=wBox('2) ເລືອກຮູບພື້ນຫຼັງ');var strip=el('div');strip.style.cssText='display:flex;gap:8px;overflow-x:auto;padding-bottom:4px';s2.appendChild(strip);
+    var ab=document.createElement('input');ab.type='checkbox';var al=el('label');al.style.cssText='display:flex;gap:6px;align-items:center;font-size:14px';al.appendChild(ab);al.appendChild(document.createTextNode('ສະຫຼັບຮູບພື້ນຫຼັງອັດຕະໂນມັດ (ທຸກແມ່ແບບ)'));ab.onchange=function(){autoT=ab.checked};
+    s2.appendChild(wBtn('🔎 ຊອກຮູບຝາ / ປ້າຍ ຈາກອິນເຕີເນັດ ໃສ່ຄັງ',function(){findTpl(this)}));s2.appendChild(al);o.appendChild(s2);
+    function ds(){wStrip(strip,tid,function(id){tid=id;WG.tid=id;wSaveG();ds();pv()})}
     async function findTpl(btn){btn.disabled=true;var qs=['grunge concrete wall','old plaster wall texture','blank cardboard sign street'],n=0;
       try{for(var i=0;i<qs.length;i++){msg.textContent='ກຳລັງຊອກ "'+qs[i]+'"...';var L=await window.__lrImg.commons(qs[i],4);
-        for(var k=0;k<L.length;k++){try{var d=await window.__lrImg.getB(L[k].url).then(window.__lrImg.shrink);await window.__lrBg.add(d,qs[i]+' · '+L[k].label);n++;drawStrip()}catch(e){}}}}catch(e){}
-      btn.disabled=false;msg.textContent='ເພີ່ມ '+n+' ຮູບເຂົ້າຄັງ — ເລືອກໃນແຖບຮູບດ້ານເທິງ (ຮູບຄັງ: ຂໍ້ຄວາມຢູ່ກາງຮູບ)'}
-    /* 3) ຕົວເລືອກ + ຕົວຢ່າງ */
-    var s3=el('div');s3.style.cssText='display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px';s3.appendChild(el('b',null,'3) ຕົວຢ່າງ ແລະ ສ້າງ'));
-    function chk(t,v){var l=el('label');l.style.cssText='display:flex;gap:6px;align-items:center;font-size:14px';var c=document.createElement('input');c.type='checkbox';c.checked=v;l.appendChild(c);l.appendChild(document.createTextNode(t));s3.appendChild(l);c.addEventListener('change',pv);return c}
-    var cLow=chk('ຕົວນ້ອຍ ບໍ່ມີຈຸດທ້າຍ (ແບບຂຽນໃສ່ຝາ)',true),cCap=chk('ໃສ່ຄຳອ່ານ + ຄຳແປ ລາວ ຢູ່ລຸ່ມຮູບ',true);
-    var pvc=el('div');pvc.style.cssText='display:flex;justify-content:center';s3.appendChild(pvc);
+        for(var k=0;k<L.length;k++){try{var d=await window.__lrImg.getB(L[k].url).then(window.__lrImg.shrink);await window.__lrBg.add(d,qs[i]+' · '+L[k].label);n++;ds()}catch(e){}}}}catch(e){}
+      btn.disabled=false;msg.textContent='ເພີ່ມ '+n+' ຮູບເຂົ້າຄັງ'}
+    var s4=wBox('3) ຈັດຟອນ / ສີ / ຮູບແບບ');wOptsUI(s4,WG,function(){pv()},true);o.appendChild(s4);
+    var s3=wBox('4) ຕົວຢ່າງ ແລະ ສ້າງ');var pvc=el('div');pvc.style.cssText='display:flex;justify-content:center';s3.appendChild(pvc);
     var msg=el('div');msg.style.cssText='font-size:13px;color:var(--muted);white-space:pre-wrap';s3.appendChild(msg);
-    var go=B('🖼 ສ້າງ 0 ຮູບ',function(){gen()},'background:var(--accent);color:#fff;font-weight:700');s3.appendChild(go);o.appendChild(s3);
-    var pvT=0;
-    function pickT(i){var L=tpls();if(autoT){var base=L.filter(function(t){return !t.lib});return base[i%base.length]}return L.filter(function(t){return t.id===tid})[0]||L[0]}
-    function pv(){clearTimeout(pvT);pvT=setTimeout(async function(){var S=nsel();pvc.textContent='';if(!S.length)return;var t=pickT(0);
-      try{await wFont();var im=await wLoad(t.src),c=wDraw(t,im,S[0],{cap:cCap.checked,lower:cLow.checked,idx:0});c.style.cssText='max-width:100%;max-height:52vh;border-radius:8px';pvc.appendChild(c)}catch(e){pvc.textContent='ໂຫຼດຮູບບໍ່ໄດ້'}},120)}
+    var go=wBtn('🖼 ສ້າງ 0 ຮູບ',function(){gen()},'background:var(--accent);color:#fff;font-weight:700');s3.appendChild(go);o.appendChild(s3);
+    function pickT(i){var L=wTplList();if(autoT){var base=L.filter(function(t){return !t.lib});return base[i%base.length]}return L.filter(function(t){return t.id===tid})[0]||L[0]}
+    var pvT=0;function pv(){clearTimeout(pvT);pvT=setTimeout(async function(){var S=nsel();pvc.textContent='';if(!S.length)return;var t=pickT(0);
+      try{await wFont();var im=await wLoad(t.src),c=wDraw(t,im,S[0],Object.assign({},WG,{idx:0}));c.style.cssText='max-width:100%;max-height:52vh;border-radius:8px';pvc.appendChild(c)}catch(e){pvc.textContent='ໂຫຼດຮູບບໍ່ໄດ້'}},120)}
     async function gen(){var S=nsel();if(!S.length)return;if(S.length>40&&!confirm('ຈະສ້າງ '+S.length+' ຮູບ ອາດໃຊ້ເວລາ. ດຳເນີນການ?'))return;go.disabled=true;var files=[],fail=0;await wFont();
       for(var i=0;i<S.length;i++){msg.textContent='ກຳລັງສ້າງ '+(i+1)+' / '+S.length;
-        try{var t=pickT(i),im=await wLoad(t.src),c=wDraw(t,im,S[i],{cap:cCap.checked,lower:cLow.checked,idx:i});
-          var blob=await new Promise(function(r){c.toBlob(r,'image/png')});if(!blob)throw 0;files.push({name:'wall-'+String(S[i].no).padStart(3,'0')+'.png',blob:blob,url:URL.createObjectURL(blob),no:S[i].no})}catch(e){fail++}
+        try{var t=pickT(i),im=await wLoad(t.src),oo=JSON.parse(JSON.stringify(WG));oo.idx=i;var c=wDraw(t,im,S[i],oo),blob=await new Promise(function(r){c.toBlob(r,'image/png')});if(!blob)throw 0;
+          files.push({name:'wall-'+String(S[i].no).padStart(3,'0')+'.png',blob:blob,url:URL.createObjectURL(blob),no:S[i].no,wall:{q:{ru:S[i].ru,pron:S[i].pron,mean:S[i].mean},o:oo,tid:t.id}})}catch(e){fail++}
         if(i%3==2)await new Promise(function(r){setTimeout(r,0)})}
       go.disabled=false;msg.textContent='';if(!files.length){msg.textContent='ສ້າງບໍ່ສຳເລັດ';return}panel(files,fail)}
-    document.body.appendChild(o);drawStrip();upd();
-    fetch('data/quotes100.txt').then(function(r){return r.ok?r.text():''}).then(function(t){if(t&&!ta.value){ta.value=t;load()}}).catch(function(){})}
+    document.body.appendChild(o);ds();draw();
+    if(!WQ.length){fetch('data/quotes100.txt').then(function(r){return r.ok?r.text():''}).then(function(t){if(t&&!WQ.length){var n=wAdd(wParse(t),false);WQ.slice(0,5).forEach(function(q){sel[q.id]=1});draw();pv()}}).catch(function(){})}else{WQ.slice(0,5).forEach(function(q){sel[q.id]=1});draw();pv()}}
   window.__lrWall={parse:wParse,draw:wDraw,tpl:WTPL};
   function chooser(){
     if(done[data[cur].no]&&lastLoaded===cur)snap(data[cur].no);
