@@ -38,7 +38,7 @@ iframe{width:100%;height:300px;border:1px solid var(--ln);border-radius:10px;bac
 
 <section class="v" id="tsk"><div class="pn"><h2>📋 ວຽກທັງໝົດ</h2><div id="tl"></div></div></section>
 
-<section class="v" id="met"><div class="pn"><h2>👥 ຫ້ອງປະຊຸມທີມ</h2><textarea id="ag" class="f" placeholder="ວາລະການປະຊຸມ (ຫົວຂໍ້ທີ່ຢາກໃຫ້ທີມຖົກກັນ)"></textarea><div id="mp" class="row" style="margin:6px 0"></div><button class="pr" onclick="meet()">▶ ເລີ່ມປະຊຸມ</button><button onclick="meetTasks()">ສ້າງວຽກຈາກມະຕິ</button><div id="chat"></div><pre id="sum">ຍັງບໍ່ມີບົດສະຫຼຸບ</pre><button onclick="copyS()">ກັອບປີ້ບົດສະຫຼຸບ</button><div id="mh"></div></div></section>
+<section class="v" id="met"><div class="pn"><h2>👥 ຫ້ອງປະຊຸມທີມ</h2><textarea id="ag" class="f" placeholder="ວາລະການປະຊຸມ (ຫົວຂໍ້ທີ່ຢາກໃຫ້ທີມຖົກກັນ)"></textarea><div id="mp" class="row" style="margin:6px 0"></div><button class="pr" onclick="meet()">▶ ເລີ່ມປະຊຸມ</button><button onclick="meetTasks()">ສ້າງວຽກຈາກມະຕິ</button><label style="display:block;margin:6px 0;font-size:14px"><input type="checkbox" id="mauto" checked onchange="try{localStorage.setItem('lr-mauto',this.checked?1:0)}catch(e){}"> ⚡ ຫຼັງປະຊຸມ: ຄັດ 20 ຄຳສັບທີ່ນິຍົມ → ສົ່ງ Studio ເຮັດຮູບອັດຕະໂນມັດ (ບໍ່ຕ້ອງອະນຸມັດ)</label><div id="mfr"></div><div id="chat"></div><pre id="sum">ຍັງບໍ່ມີບົດສະຫຼຸບ</pre><button onclick="copyS()">ກັອບປີ້ບົດສະຫຼຸບ</button><div id="mh"></div></div></section>
 
 <section class="v" id="fil"><div class="pn"><h2>📁 ສູນຜະລິດໄຟລ໌</h2><div class="row"><select id="fs" class="f" style="max-width:170px"><option value="tasks">ຈາກວຽກທັງໝົດ</option><option value="mem">ຈາກຄວາມຈຳ</option><option value="meet">ຈາກບົດສະຫຼຸບການປະຊຸມ</option><option value="blank">ຫວ່າງ</option></select><select id="ft" class="f" style="max-width:120px"><option>txt</option><option>md</option><option>html</option><option>json</option><option>csv</option></select><button onclick="gen()">ສ້າງເນື້ອຫາ</button></div><input id="fn" class="f" value="kstv-output"><textarea id="fb" class="f" style="min-height:160px"></textarea><button class="pr" onclick="dl()">ດາວໂຫຼດ</button><button onclick="prev()">ເບິ່ງຕົວຢ່າງ</button><iframe id="pv" sandbox style="display:none"></iframe><h2 style="margin-top:14px">ປະຫວັດໄຟລ໌</h2><div id="fh"></div></div></section>
 
@@ -207,8 +207,18 @@ let d;try{d=parseO(raw)}catch(e){d={decision:String(raw).slice(0,300),tasks:[]}}
 const okAg=new Set(parts.map(a=>a[0]));mtTasks=(d.tasks||[]).filter(t=>t&&okAg.has(t.agent)&&t.title).map(t=>[t.agent,String(t.title).slice(0,200)]);
 add("🧠 AI Manager","✅ ມະຕິ: "+(d.decision||"-")+(d.reasons?"\nເຫດຜົນ: "+d.reasons:"")+(d.open?"\n⚠️ ຍັງບໍ່ລົງລອຍ: "+d.open:""),"border:1px solid #3ea66b");
 const sum=["ບົດສະຫຼຸບການປະຊຸມ KSTV AI OFFICE","ວາລະ: "+ag,"ເວລາ: "+new Date().toLocaleString(),"ຜູ້ເຂົ້າຮ່ວມ: "+parts.map(a=>a[1]).join(", "),"","ມະຕິ: "+(d.decision||"-"),"ເຫດຜົນ: "+(d.reasons||"-"),"ຍັງບໍ່ລົງລອຍ: "+(d.open||"-"),"","ວຽກທີ່ສະເໜີ:",...mtTasks.map((t,i)=>(i+1)+". "+byId(t[0])[1]+" — "+t[1]),"","ສະຖານະ: ລໍຖ້າເຈົ້າຂອງອະນຸມັດ"].join("\n");
-S.lastSum=sum;S.meets.unshift({at:new Date().toISOString(),agenda:ag});save();$("sum").textContent=sum;log("ປະຊຸມທີມ (AI ຈິງ "+parts.length+" ທີມ): "+ag)}
+S.lastSum=sum;S.meets.unshift({at:new Date().toISOString(),agenda:ag});save();$("sum").textContent=sum;log("ປະຊຸມທີມ (AI ຈິງ "+parts.length+" ທີມ): "+ag);try{if($("mauto")&&$("mauto").checked)await autoWords(ag,d,tr)}catch(e){add("ລະບົບ","ສົ່ງຄຳສັບໃຫ້ Studio ບໍ່ສຳເລັດ: "+e.message,"color:#f08a8a")}}
 catch(e){add("ລະບົບ","ປະຊຸມບໍ່ສຳເລັດ: "+e.message,"color:#f08a8a")}finally{meetBusy=false;await wait(600);home();render()}}
+try{if(localStorage.getItem("lr-mauto")==="0"&&$("mauto"))$("mauto").checked=false}catch(e){}
+/* ຫຼັງປະຊຸມ: AI ຄັດ 20 ຄຳສັບນິຍົມ → inbox → Studio (wall.html?auto=1) ສ້າງຮູບເອງ */
+async function autoWords(ag,d,tr){
+ const raw=await callAny("ວາລະປະຊຸມ: "+ag+"\nມະຕິ: "+((d&&d.decision)||"-")+"\n\nບົດປະຊຸມ (ຫຍໍ້):\n"+tr.join("\n").slice(0,3500),
+ "ເຈົ້າຄືທີມ Researcher+Language QA ຂອງແອັບຮຽນລັດເຊຍ-ລາວ. ຄັດ 20 ຄຳສັບ/ປະໂຫຍກສັ້ນພາສາລັດເຊຍ ທີ່ຄົນລາວສົນໃຈຫຼາຍ ຫຼືກຳລັງນິຍົມ ຕາມຫົວຂໍ້ປະຊຸມ ແລະຄວາມຮູ້ທົ່ວໄປຂອງເຈົ້າ (ເປັນການປະເມີນຂອງ AI ບໍ່ແມ່ນສະຖິຕິຈິງ). ຫຼີກຄຳຊ້ຳ. ຕອບ JSON object ເທົ່ານັ້ນ: {\"words\":[{\"ru\":\"ຄຳລັດເຊຍ\",\"pron\":\"ຄຳອ່ານເປັນອັກສອນລາວ\",\"mean\":\"ຄຳແປລາວ\"}]} ຈຳນວນ 20.",5);
+ const w=(parseO(raw).words||[]).filter(x=>x&&x.ru&&/[А-Яа-яЁё]/.test(x.ru)).slice(0,20);
+ if(!w.length)throw Error("AI ບໍ່ໄດ້ສົ່ງຄຳສັບ");
+ localStorage.setItem("lr-wall-inbox",JSON.stringify({at:Date.now(),items:w,note:"AI ປະເມີນຄວາມນິຍົມ"}));
+ const f=$("mfr");f.innerHTML="<div style='margin:6px 0'>✅ ຄັດ "+w.length+" ຄຳ ສົ່ງ Studio ແລ້ວ — ກຳລັງສ້າງຮູບອັດຕະໂນມັດ:</div><iframe src='wall.html?auto=1' style='width:100%;height:75vh;border:1px solid #2a3c5e;border-radius:10px;background:#0a0c1e'></iframe>";
+ f.scrollIntoView({block:"nearest"});log("ຄັດ "+w.length+" ຄຳສັບ → Studio (ອັດຕະໂນມັດ)")}
 let meetBusy=false;
 async function meetDemo(){if(!guard())return;const ag=$("ag").value.trim()||"ປະຊຸມວາງແຜນວຽກທົ່ວໄປ";$("chat").innerHTML="";const add=(n,m)=>{const d=document.createElement("div");d.className="msg";d.innerHTML=`<small>${esc(n)}</small>${esc(m)}`;$("chat").append(d)};add("AI Manager","ເລີ່ມປະຊຸມ: "+ag);const mem=S.mem.slice(0,2).map(m=>m.title);if(mem.length)add("AI Manager","ອ້າງອີງຄວາມຈຳ: "+mem.join(", "));
 for(const a of A){if(S.stopped)return;mv(a[0],[48+Math.random()*8-4,49+Math.random()*8-4],"meeting","Meeting")}

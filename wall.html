@@ -335,7 +335,13 @@ window.__lrRead={ru2lo:ru2lo,ipa2lo:ipa2lo,readCands:readCands};
         if(i%3==2)await new Promise(function(r){setTimeout(r,0)})}
       go.disabled=false;msg.textContent='';if(!files.length){msg.textContent='ສ້າງບໍ່ສຳເລັດ';return}panel(files,fail)}
     document.body.appendChild(o);ds();draw();
-    if(!WQ.length){fetch('data/quotes100.txt').then(function(r){return r.ok?r.text():''}).then(function(t){if(t&&!WQ.length){var n=wAdd(wParse(t),false);draw();pv()}}).catch(function(){})}else{draw();pv()}}
+    if(!WQ.length){fetch('data/quotes100.txt').then(function(r){return r.ok?r.text():''}).then(function(t){if(t&&!WQ.length){var n=wAdd(wParse(t),false);draw();pv()}}).catch(function(){})}else{draw();pv()}
+    var ib=null;try{ib=JSON.parse(localStorage.getItem('lr-wall-inbox')||'null');localStorage.removeItem('lr-wall-inbox')}catch(e){}
+    if(ib&&ib.items&&ib.items.length){
+      var keys={};wAdd(ib.items.filter(function(x){return x&&x.ru}).map(function(x){keys[String(x.ru).toLowerCase()]=1;return{ru:String(x.ru).trim(),pron:String(x.pron||'').trim(),mean:String(x.mean||'').trim(),cat:'ຈາກການປະຊຸມ'}}),false);
+      WQ.forEach(function(q){if(keys[q.ru.toLowerCase()])sel[q.id]=1});draw();upd();
+      msg.textContent='📥 ຮັບ '+ib.items.length+' ຄຳຈາກຫ້ອງປະຊຸມ'+(ib.note?' — '+ib.note:'');
+      if(/[?&]auto=1/.test(location.search)){autoT=true;ab.checked=true;setTimeout(function(){fillMissing().then(function(){return gen()}).catch(function(){})},400)}else pv()}}
 
   openWall();window.__lrWall={parse:wParse,draw:wDraw,tpl:WTPL};
 })();
