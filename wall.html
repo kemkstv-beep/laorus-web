@@ -279,6 +279,7 @@ window.__lrRead={ru2lo:ru2lo,ipa2lo:ipa2lo,readCands:readCands};
     function addFromText(){var L=wParse(ta.value);if(!L.length){msg.textContent='ອ່ານບໍ່ພົບປະໂຫຍກລັດເຊຍ';return}var n=wAdd(L,false);ta.value='';msg.textContent='ເພີ່ມ '+n+' ປະໂຫຍກ'+(L.length-n?' (ຂ້າມ '+(L.length-n)+' ທີ່ຊ້ຳ)':'');draw();pv();if(n&&WQ.slice(-n).some(function(q){return !q.pron||!q.mean})&&confirm('ເຕີມຄຳອ່ານ/ຄຳແປທີ່ຂາດ ໃຫ້ອັດຕະໂນມັດເລີຍບໍ?'))fillMissing()}
     r1.appendChild(wBtn('➕ ເພີ່ມເຂົ້າລາຍການ',addFromText,'background:var(--accent);color:#fff;font-weight:700'));
     r1.appendChild(wBtn('📄 ໄຟລ໌ .txt',function(){fi.click()}));
+    r1.appendChild(wBtn('✨ ຊຸດໃໝ່ 29 (ກຳລັງໃຈ·ຮັກ·ຮຽນ)',function(){fetch('data/quotes_auto.txt').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){ta.value=t;addFromText()}).catch(function(){msg.textContent='ໂຫຼດບໍ່ໄດ້'})}));
     r1.appendChild(wBtn('📥 ຄຳຄົມຕົວຢ່າງ (40)',function(){fetch('data/quotes100.txt').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){ta.value=t;addFromText()}).catch(function(){msg.textContent='ໂຫຼດບໍ່ໄດ້'})}));
     r1.appendChild(wBtn('🗑 ລ້າງລາຍການ',function(){if(confirm('ລຶບລາຍການທັງໝົດ?')){WQ=[];wSaveQ();sel={};draw();pv()}}));
     s1.appendChild(ta);s1.appendChild(r1);s1.appendChild(fi);
