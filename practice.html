@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="lo">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#16243d">
+  <meta name="description" content="ຝຶກຄຳສັບພາສາລັດເຊຍ–ລາວດ້ວຍບັດຄຳສັບ ແລະແບບທົດສອບ">
+  <title>ຝຶກຄຳສັບ LaoRus</title>
+  <style>
+    :root{color-scheme:light dark;--bg:#f3f5fa;--card:#fff;--ink:#16243d;--sub:#5d6b85;--line:#d9e0ee;--brand:#26358e;--accent:#2563eb;--ok:#18794e;--bad:#b42318}
+    @media(prefers-color-scheme:dark){:root{--bg:#0e1424;--card:#161f36;--ink:#e8edf8;--sub:#9aa8c6;--line:#2a3658;--brand:#8fa6ff;--accent:#6d9bff;--ok:#4ade80;--bad:#f87171}}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Noto Sans Lao","Segoe UI",sans-serif}button,input,select{font:inherit;color:inherit}.wrap{max-width:760px;margin:auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}header a{color:var(--brand)}h1{font-size:clamp(22px,5vw,30px);margin:18px 0 2px}.muted{color:var(--sub)}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:180px}label{display:block;color:var(--sub);font-size:14px;font-weight:650}input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin:4px 0 8px}.tabs,.actions,.choices{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:700}.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}.btn[aria-pressed=true]{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent)}.btn:disabled{opacity:.5;cursor:not-allowed}.mode{flex:1;min-width:130px}.word{font-size:clamp(30px,8vw,48px);font-weight:800;line-height:1.2}.answer{font-size:22px;font-weight:700}.choices button{flex:1 1 44%;min-height:54px;text-align:left}.choices button.correct{border-color:var(--ok);color:var(--ok)}.choices button.incorrect{border-color:var(--bad);color:var(--bad)}.feedback{min-height:26px;font-weight:700}.stats{display:flex;gap:16px;flex-wrap:wrap;color:var(--sub);font-size:14px}.progress{height:8px;border-radius:20px;background:var(--line);overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}.error{color:var(--bad)}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header><strong>📚 LaoRus · ຝຶກຄຳສັບ</strong><a href="/">ໜ້າຫຼັກ</a></header>
+    <h1>ຝຶກຄຳສັບລັດເຊຍ–ລາວ</h1>
+    <p class="muted">ໃຊ້ຄຳສັບຈາກຊຸດຂໍ້ມູນຂອງແອັບ. ຄວາມຄືບໜ້າບັນທຶກໄວ້ພາຍໃນ browser ນີ້ເທົ່ານັ້ນ.</p>
+    <div id="status" class="card" role="status" aria-live="polite">ກຳລັງໂຫຼດຄຳສັບ…</div>
+    <main id="practice" hidden>
+      <section class="card" aria-label="ຕົວເລືອກການຝຶກ">
+        <div class="tabs" role="group" aria-label="ເລືອກຮູບແບບ">
+          <button class="btn mode primary" id="mode-quiz" aria-pressed="true">🧠 ແບບທົດສອບ</button>
+          <button class="btn mode" id="mode-cards" aria-pressed="false">🃏 ບັດຄຳສັບ</button>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div class="field"><label for="category">ໝວດຄຳສັບ</label><select id="category"><option value="">ທຸກໝວດ</option></select></div>
+          <div class="field"><label for="search">ຄົ້ນຫາ</label><input id="search" type="search" placeholder="ພິມລັດເຊຍ ຫຼື ລາວ" autocomplete="off"></div>
+        </div>
+      </section>
+      <section class="card" aria-live="polite">
+        <div class="stats"><span id="pool-count">0 ຄຳ</span><span>ຕອບຖືກ: <b id="correct-count">0</b></span><span>ຕອບແລ້ວ: <b id="answered-count">0</b></span></div>
+        <div class="progress" role="progressbar" aria-label="ຄວາມຄືບໜ້າ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-fill"></span></div>
+        <p id="category-label" class="muted"></p>
+        <div id="prompt" class="word" lang="ru"></div>
+        <p id="pronunciation" class="muted" lang="lo"></p>
+        <div id="choices" class="choices"></div>
+        <div id="card-answer" hidden><p class="answer" lang="lo"></p></div>
+        <p id="feedback" class="feedback" role="status"></p>
+        <div class="actions">
+          <button class="btn" id="reveal" hidden>👁 ເບິ່ງຄວາມໝາຍ</button>
+          <button class="btn primary" id="next">ຄຳຕໍ່ໄປ →</button>
+          <button class="btn" id="reset">ເລີ່ມຄະແນນໃໝ່</button>
+        </div>
+      </section>
+      <p class="muted">ເຄັດລັບ: ໃນໂໝດທົດສອບ ກົດ 1–4 ເພື່ອເລືອກຄຳຕອບ; ກົດ Enter ເພື່ອໄປຄຳຕໍ່ໄປ.</p>
+    </main>
+  </div>
+<script>
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const status = $("#status"), main = $("#practice");
+  const progressKey = "laorus_practice_progress_v1";
+  let all = [], pool = [], current = null, mode = "quiz", answered = false;
+  let score = { correct: 0, answered: 0 };
+  try { const saved = JSON.parse(localStorage.getItem(progressKey) || "{}"); if (Number.isSafeInteger(saved.correct) && Number.isSafeInteger(saved.answered)) score = saved; } catch (_) {}
+  const norm = (v) => String(v || "").normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase().trim();
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function updateScore() {
+    $("#correct-count").textContent = String(score.correct);
+    $("#answered-count").textContent = String(score.answered);
+    const pct = score.answered ? Math.round(score.correct / score.answered * 100) : 0;
+    $("#progress-fill").style.width = pct + "%";
+    $(".progress").setAttribute("aria-valuenow", String(pct));
+    try { localStorage.setItem(progressKey, JSON.stringify(score)); } catch (_) {}
+  }
+  function setMode(nextMode) {
+    mode = nextMode;
+    $("#mode-quiz").classList.toggle("primary", mode === "quiz");
+    $("#mode-cards").classList.toggle("primary", mode === "cards");
+    $("#mode-quiz").setAttribute("aria-pressed", String(mode === "quiz"));
+    $("#mode-cards").setAttribute("aria-pressed", String(mode === "cards"));
+    showNext();
+  }
+  function updatePool() {
+    const category = $("#category").value, q = norm($("#search").value);
+    pool = all.filter((x) => (!category || x.category === category) && (!q || norm([x.ru, x.read, x.lao, x.category].join(" ")).includes(q)));
+    $("#pool-count").textContent = pool.length.toLocaleString() + " ຄຳ";
+    showNext();
+  }
+  function showNext() {
+    if (!pool.length) {
+      current = null; $("#prompt").textContent = "ບໍ່ພົບຄຳສັບ"; $("#pronunciation").textContent = "ລອງປ່ຽນຄຳຄົ້ນຫາ ຫຼື ໝວດ";
+      $("#choices").replaceChildren(); $("#feedback").textContent = ""; $("#card-answer").hidden = true; $("#reveal").hidden = true; $("#next").disabled = true; return;
+    }
+    $("#next").disabled = false;
+    current = pool[Math.floor(Math.random() * pool.length)]; answered = false;
+    $("#prompt").textContent = current.ru; $("#category-label").textContent = current.category;
+    $("#pronunciation").textContent = current.read ? "ອ່ານວ່າ: " + current.read : "";
+    $("#feedback").textContent = ""; $("#card-answer").hidden = true;
+    $("#reveal").hidden = mode !== "cards";
+    const choices = $("#choices"); choices.replaceChildren();
+    if (mode === "quiz") {
+      const distractors = shuffle(pool.filter((x) => x !== current && x.lao !== current.lao)).slice(0, 3);
+      const options = shuffle([current, ...distractors]);
+      options.forEach((item, i) => {
+        const b = document.createElement("button"); b.className = "btn"; b.type = "button";
+        b.textContent = `${i + 1}. ${item.lao}`; b.dataset.correct = String(item === current); b.addEventListener("click", () => choose(b)); choices.append(b);
+      });
+    }
+  }
+  function choose(button) {
+    if (answered) return; answered = true; score.answered++;
+    const ok = button.dataset.correct === "true";
+    if (ok) { score.correct++; button.classList.add("correct"); $("#feedback").textContent = "ຖືກຕ້ອງ ✓"; }
+    else {
+      button.classList.add("incorrect"); $("#feedback").textContent = "ຄຳຕອບ: " + current.lao;
+      const right = [...$("#choices").children].find((b) => b.dataset.correct === "true"); if (right) right.classList.add("correct");
+    }
+    [...$("#choices").children].forEach((b) => { b.disabled = true; }); updateScore();
+  }
+  $("#mode-quiz").addEventListener("click", () => setMode("quiz"));
+  $("#mode-cards").addEventListener("click", () => setMode("cards"));
+  $("#category").addEventListener("change", updatePool);
+  $("#search").addEventListener("input", updatePool);
+  $("#next").addEventListener("click", showNext);
+  $("#reveal").addEventListener("click", () => { if (!current) return; $("#card-answer .answer").textContent = current.lao; $("#card-answer").hidden = false; if (!answered) { answered = true; score.answered++; updateScore(); } });
+  $("#reset").addEventListener("click", () => { if (!confirm("ລ້າງຄະແນນທີ່ບັນທຶກໃນ browser ນີ້?")) return; score = { correct: 0, answered: 0 }; updateScore(); showNext(); });
+  document.addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target.matches("input,select,textarea")) return;
+    if (event.key === "Enter") { showNext(); return; }
+    if (mode === "quiz" && /^[1-4]$/.test(event.key)) { const option = $("#choices").children[Number(event.key) - 1]; if (option && !option.disabled) choose(option); }
+  });
+  async function start() {
+    try {
+      const response = await fetch("/vocab-base.json", { cache: "no-cache" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const data = await response.json();
+      const categories = data && data.categories;
+      if (!categories || typeof categories !== "object") throw new Error("Vocabulary data format is not supported");
+      for (const [category, rows] of Object.entries(categories)) {
+        if (!Array.isArray(rows)) continue;
+        for (const row of rows) {
+          if (!Array.isArray(row)) continue;
+          const ru = String(row[0] || "").trim(), read = String(row[1] || "").trim(), lao = String(row[2] || "").trim();
+          if (ru && lao) all.push({ ru, read, lao, category });
+        }
+      }
+      const select = $("#category");
+      [...new Set(all.map((x) => x.category))].sort((a,b) => a.localeCompare(b)).forEach((category) => {
+        const option = document.createElement("option"); option.value = category; option.textContent = category; select.append(option);
+      });
+      if (!all.length) throw new Error("No usable vocabulary entries were found");
+      status.hidden = true; main.hidden = false; updateScore(); updatePool();
+    } catch (error) {
+      status.classList.add("error"); status.textContent = "ໂຫຼດຄຳສັບບໍ່ສຳເລັດ: " + (error.message || error) + ". ກວດວ່າ vocab-base.json ຢູ່ໃນເວັບໂຟນເດີດຽວກັນ ແລະລອງໃໝ່ເມື່ອອອນລາຍ.";
+    }
+  }
+  start();
+})();
+</script>
+</body>
+</html>
