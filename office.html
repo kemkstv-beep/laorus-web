@@ -212,10 +212,17 @@ catch(e){add("ລະບົບ","ປະຊຸມບໍ່ສຳເລັດ: "+e.
 try{if(localStorage.getItem("lr-mauto")==="0"&&$("mauto"))$("mauto").checked=false}catch(e){}
 /* ຫຼັງປະຊຸມ: AI ຄັດ 20 ຄຳສັບນິຍົມ → inbox → Studio (wall.html?auto=1) ສ້າງຮູບເອງ */
 async function autoWords(ag,d,tr){
- const raw=await callAny("ວາລະປະຊຸມ: "+ag+"\nມະຕິ: "+((d&&d.decision)||"-")+"\n\nບົດປະຊຸມ (ຫຍໍ້):\n"+tr.join("\n").slice(0,3500),
- "ເຈົ້າຄືທີມ Researcher+Language QA ຂອງແອັບຮຽນລັດເຊຍ-ລາວ. ຄັດ 20 ຄຳສັບ/ປະໂຫຍກສັ້ນພາສາລັດເຊຍ ທີ່ຄົນລາວສົນໃຈຫຼາຍ ຫຼືກຳລັງນິຍົມ ຕາມຫົວຂໍ້ປະຊຸມ ແລະຄວາມຮູ້ທົ່ວໄປຂອງເຈົ້າ (ເປັນການປະເມີນຂອງ AI ບໍ່ແມ່ນສະຖິຕິຈິງ). ຫຼີກຄຳຊ້ຳ. ຕອບ JSON object ເທົ່ານັ້ນ: {\"words\":[{\"ru\":\"ຄຳລັດເຊຍ\",\"pron\":\"ຄຳອ່ານເປັນອັກສອນລາວ\",\"mean\":\"ຄຳແປລາວ\"}]} ຈຳນວນ 20.",5);
- const w=(parseO(raw).words||[]).filter(x=>x&&x.ru&&/[А-Яа-яЁё]/.test(x.ru)).slice(0,20);
- if(!w.length)throw Error("AI ບໍ່ໄດ້ສົ່ງຄຳສັບ");
+ const pr="ວາລະປະຊຸມ: "+ag+"\nມະຕິ: "+((d&&d.decision)||"-");
+ const sys="ເຈົ້າຄືທີມ Researcher ຂອງແອັບຮຽນລັດເຊຍ-ລາວ. ຄັດ 20 ຄຳສັບ ຫຼື ປະໂຫຍກສັ້ນພາສາລັດເຊຍ ທີ່ຄົນລາວສົນໃຈຫຼາຍ/ນິຍົມ ຕາມຫົວຂໍ້ (ເປັນການປະເມີນຂອງ AI). ຕອບເປັນ 20 ແຖວເທົ່ານັ້ນ ບໍ່ມີຄຳອະທິບາຍ ບໍ່ມີ markdown ຮູບແບບແຕ່ລະແຖວ:\nຄຳລັດເຊຍ | ຄຳອ່ານເປັນອັກສອນລາວ | ຄຳແປລາວ";
+ const rx=/[А-Яа-яЁё]/;
+ function parse(raw){
+  let w=[];try{w=(parseO(raw).words||[]).map(x=>({ru:x.ru,pron:x.pron,mean:x.mean}))}catch(e){}
+  if(!w.length){String(raw||"").replace(/```[a-z]*/g,"").split(/\r?\n/).forEach(l=>{l=l.replace(/^\s*(\d+[.)]|[-*•])\s*/,"").trim();if(!rx.test(l))return;const p=l.split(/\s*[|｜\t]\s*/);if(p.length>=2)w.push({ru:p[0].replace(/^["«]|["»]$/g,"").trim(),pron:p.length>2?p[1]:"",mean:p.length>2?p[2]:p[1]})})}
+  return w.filter(x=>x&&x.ru&&rx.test(x.ru))}
+ let w=[],last="";
+ for(let k=0;k<3&&w.length<5;k++){try{last=await callAny(pr,sys,5+k);w=parse(last)}catch(e){last=e.message}}
+ if(w.length<5)throw Error("AI ບໍ່ໄດ້ສົ່ງລາຍການຄຳສັບ (ລອງ 3 ຄັ້ງ) — ຕອບວ່າ: "+String(last).slice(0,80));
+ w=w.slice(0,20);
  localStorage.setItem("lr-wall-inbox",JSON.stringify({at:Date.now(),items:w,note:"AI ປະເມີນຄວາມນິຍົມ"}));
  const f=$("mfr");f.innerHTML="<div style='margin:6px 0'>✅ ຄັດ "+w.length+" ຄຳ ສົ່ງ Studio ແລ້ວ — ກຳລັງສ້າງຮູບອັດຕະໂນມັດ:</div><iframe src='wall.html?auto=1' style='width:100%;height:75vh;border:1px solid #2a3c5e;border-radius:10px;background:#0a0c1e'></iframe>";
  f.scrollIntoView({block:"nearest"});log("ຄັດ "+w.length+" ຄຳສັບ → Studio (ອັດຕະໂນມັດ)")}
