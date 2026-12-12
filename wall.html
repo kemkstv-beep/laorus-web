@@ -133,8 +133,8 @@ window.__lrRead={ru2lo:ru2lo,ipa2lo:ipa2lo,readCands:readCands};
   var WG={font:'Neucha',lfont:WLF[0][0],color:'auto',ccol:'#2b1c10',scale:1,layout:'board',lower:true,nat:0,show:{ru:1,pron:1,mean:1}};
   try{var _g=JSON.parse(localStorage.getItem('lr-wall-o2')||'null');if(_g)for(var _k in _g)WG[_k]=_g[_k]}catch(e){}
   function wSaveG(){try{localStorage.setItem('lr-wall-o2',JSON.stringify(WG))}catch(e){}}
-  function wFont(){return new Promise(function(res){try{if(!document.getElementById('wfont')){var l=document.createElement('link');l.id='wfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Neucha&family=Marck+Script&family=Caveat:wght@700&family=Russo+One&family=Playfair+Display:wght@700&display=swap';document.head.appendChild(l)}
-    var d=setTimeout(res,2500);Promise.all(['Neucha','Marck Script','Caveat','Russo One','Playfair Display'].map(function(f){return document.fonts.load('48px "'+f+'"','абв')})).then(function(){clearTimeout(d);res()},function(){clearTimeout(d);res()})}catch(e){res()}})}
+  function wFont(){return new Promise(function(res){try{if(!document.getElementById('wfont')){var l=document.createElement('link');l.id='wfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Neucha&family=Marck+Script&family=Caveat:wght@700&family=Russo+One&family=Playfair+Display:wght@700&family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans+SC:wght@400;700&family=Noto+Sans:wght@400;700&display=swap';document.head.appendChild(l)}
+    var d=setTimeout(res,2500);Promise.all(['Neucha','Marck Script','Caveat','Russo One','Playfair Display'].map(function(f){return document.fonts.load('48px "'+f+'"','абв')}).concat([document.fonts.load('700 48px "Noto Sans Thai"','ก'),document.fonts.load('700 48px "Noto Sans SC"','中'),document.fonts.load('700 48px "Noto Sans"','ă')])).then(function(){clearTimeout(d);res()},function(){clearTimeout(d);res()})}catch(e){res()}})}
   /* ແຕ້ມ 1 ຮູບ: ຂຽນທີລະຕົວອັກສອນ ໃຫ້ເບິ່ງຄືຂຽນດ້ວຍມື (ມາກເກີ) */
   var WSEG=null;try{WSEG=new Intl.Segmenter('lo',{granularity:'grapheme'})}catch(e){}
   function wClusters(s){if(WSEG)return Array.from(WSEG.segment(s),function(x){return x.segment});return s.match(/[຀-໿][ັິ-ຼ່-ໍ]*|[\s\S]/g)||[]}
@@ -156,7 +156,7 @@ window.__lrRead={ru2lo:ru2lo,ipa2lo:ipa2lo,readCands:readCands};
     if(o.lower){ru=ru.replace(/[.。]+$/,'');ru=ru.charAt(0).toLowerCase()+ru.slice(1)}
     var lum=wLum(g,rx,ry,rw,rh),col;
     if(o.color&&o.color!=='auto')col=o.color==='custom'?(o.ccol||'#000'):o.color;else col=tpl.color||(lum>130?'#17130f':'#f5f5f5');
-    var RF=wFamFont(o.font||'Neucha'),LFm=o.pfont||o.lfont||LF,LFm2=o.mfont||o.lfont||LF,sc=Math.max(.4,Math.min(1,o.scale||1)),pad=rw*.03;rw-=pad*2;rx+=pad;
+    var RF=wFamFont(o.font||'Neucha'),LFm=(o.pfont||o.lfont||LF)+WFB,LFm2=(o.mfont||o.lfont||LF)+WFB,sc=Math.max(.4,Math.min(1,o.scale||1)),pad=rw*.03;rw-=pad*2;rx+=pad;
     var blocks=[];if(sh.ru!==0&&ru)blocks.push({k:'ru',t:ru,fam:RF,w:o.wr===0?'400':'700',wt:1,m:o.sr||1,c:o.cr||col});
     if(o.layout==='board'){if(sh.pron!==0&&q.pron)blocks.push({k:'pron',t:q.pron,fam:LFm,w:o.wp===0?'400':'700',wt:.42,m:o.sp||1,c:o.cp||col});if(sh.mean!==0&&q.mean)blocks.push({k:'mean',t:q.mean,fam:LFm2,w:o.wm===0?'400':'700',wt:.55,m:o.sm||1,c:o.cm||col})}
     var tw=blocks.reduce(function(a,b){return a+b.wt},0)||1,gap=blocks.length>1?rh*.03:0,avail=rh-gap*(blocks.length-1),ruS=0;
@@ -193,7 +193,11 @@ window.__lrRead={ru2lo:ru2lo,ipa2lo:ipa2lo,readCands:readCands};
       push({ru:body.replace(/^[-•*\s]+/,'')})}
     return out}
   function wGet(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch('/api/web?u='+encodeURIComponent(u)).then(function(r){return r.json()})})}
-  function wTr(t){return wGet('https://translate.googleapis.com/translate_a/single?client=gtx&sl=ru&tl=lo&dt=t&q='+encodeURIComponent(t)).then(function(d){return((d&&d[0])||[]).map(function(x){return x[0]}).join('').trim()}).catch(function(){return ''})}
+  var WLANGS=[['lo','🇱🇦 ລາວ'],['th','🇹🇭 ໄທ'],['en','🇬🇧 ອັງກິດ'],['zh-CN','🇨🇳 ຈີນ'],['vi','🇻🇳 ຫວຽດນາມ']],WL='lo';
+  try{WL=localStorage.getItem('lr-wall-lang')||'lo'}catch(e){}
+  var WFB=',"Noto Sans Thai","Noto Sans SC","Noto Sans","PingFang SC","Microsoft YaHei",sans-serif';
+  function wLat(s){var m={'а':'a','б':'b','в':'v','г':'g','д':'d','е':'ye','ё':'yo','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'};return String(s).toLowerCase().replace(/[а-яё]/g,function(c){return m[c]!=null?m[c]:c})}
+  function wTr(t){return wGet('https://translate.googleapis.com/translate_a/single?client=gtx&sl=ru&tl='+WL+'&dt=t&q='+encodeURIComponent(t)).then(function(d){return((d&&d[0])||[]).map(function(x){return x[0]}).join('').trim()}).catch(function(){return ''})}
   var WQ=[],wNo=0;
   try{WQ=JSON.parse(localStorage.getItem('lr-wall-q')||'[]');WQ.forEach(function(q){wNo=Math.max(wNo,q.id||0)})}catch(e){WQ=[]}
   function wSaveQ(){try{localStorage.setItem('lr-wall-q',JSON.stringify(WQ))}catch(e){}}
@@ -222,12 +226,12 @@ window.__lrRead={ru2lo:ru2lo,ipa2lo:ipa2lo,readCands:readCands};
     sld('ເລື່ອນຊ້າຍ-ຂວາ %','dx',-30,30,0);sld('ເລື່ອນຂຶ້ນ-ລົງ %','dy',-30,30,0);sld('ມຸມໝູນ (ອົງສາ)','rot',-15,15,0,.5);sld('ໄລຍະຫ່າງບັນທັດ','lh',.9,1.8,1.14,.02);
     var nsl=document.createElement('input');nsl.type='range';nsl.min=0;nsl.max=100;nsl.value=O.nat==null?0:O.nat;nsl.oninput=function(){O.nat=+nsl.value;if(withSave)wSaveG();onChange()};row('ຄວາມເປັນລາຍມື (0 = ຊື່ຕົວພິມ · 100 = ເອຍງ/ຫຍາບ)',nsl);
     var tg=el('div');tg.style.cssText='display:flex;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--fg)';
-    [['ru','ລັດເຊຍ'],['pron','ຄຳອ່ານ'],['mean','ຄຳແປລາວ']].forEach(function(p){var l=el('label');l.style.cssText='display:flex;gap:5px;align-items:center';var c=document.createElement('input');c.type='checkbox';c.checked=O.show[p[0]]!==0;c.onchange=function(){O.show[p[0]]=c.checked?1:0;if(withSave)wSaveG();onChange()};l.appendChild(c);l.appendChild(document.createTextNode(p[1]));tg.appendChild(l)});host.appendChild(tg);
+    [['ru','ລັດເຊຍ'],['pron','ຄຳອ່ານ'],['mean','ຄຳແປ']].forEach(function(p){var l=el('label');l.style.cssText='display:flex;gap:5px;align-items:center';var c=document.createElement('input');c.type='checkbox';c.checked=O.show[p[0]]!==0;c.onchange=function(){O.show[p[0]]=c.checked?1:0;if(withSave)wSaveG();onChange()};l.appendChild(c);l.appendChild(document.createTextNode(p[1]));tg.appendChild(l)});host.appendChild(tg);
     var lw=el('label');lw.style.cssText='display:flex;gap:6px;align-items:center;font-size:14px';var lc=document.createElement('input');lc.type='checkbox';lc.checked=!!O.lower;lc.onchange=function(){O.lower=lc.checked;if(withSave)wSaveG();onChange()};lw.appendChild(lc);lw.appendChild(document.createTextNode('ຕົວນ້ອຍ ບໍ່ມີຈຸດທ້າຍ (ແບບຂຽນໃສ່ຝາ)'));host.appendChild(lw)}
   function wTextEd(host,q,onChange){
     var IS='width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:15px/1.6 system-ui,"Noto Sans Lao",sans-serif';
     function fld(label,key,rows){var w=el('label');w.style.cssText='display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)';w.appendChild(document.createTextNode(label));var t=document.createElement('textarea');t.rows=rows||2;t.value=q[key]||'';t.style.cssText=IS;t.oninput=function(){q[key]=t.value;if(key==='pron')q.auto=0;onChange()};w.appendChild(t);host.appendChild(w);return t}
-    fld('ຂໍ້ຄວາມລັດເຊຍ','ru',2);var tp=fld('ຄຳອ່ານ (ອັກສອນລາວ)','pron',2);fld('ຄຳແປລາວ','mean',2);
+    fld('ຂໍ້ຄວາມລັດເຊຍ','ru',2);var tp=fld('ຄຳອ່ານ (ອັກສອນລາວ)','pron',2);fld('ຄຳແປ','mean',2);
     var cb=el('button',null,'🔤 ຄຳອ່ານໃຫ້ເລືອກ / ກວດ');cb.type='button';cb.style.cssText='min-height:42px;border-radius:10px;border:1px solid var(--accent);background:var(--mono);color:var(--fg);font-weight:650;cursor:pointer';
     var cl=el('div');cl.style.cssText='display:flex;flex-direction:column;gap:6px';host.appendChild(cb);host.appendChild(cl);
     cb.onclick=function(){cl.textContent='ກຳລັງຊອກ...';var ru0=String(q.ru||'').replace(/[.,!?;:«»"“”]/g,' ').replace(/\s+/g,' ').trim();window.__lrRead.readCands(ru0,[]).then(function(L){cl.textContent='';if(q.pron)L.unshift({txt:q.pron,src:'ປັດຈຸບັນ'});
@@ -273,7 +277,7 @@ window.__lrRead={ru2lo:ru2lo,ipa2lo:ipa2lo,readCands:readCands};
     var tid=WG.tid||'wall',autoT=false,sel={},open={};
     var o=document.getElementById('app');
     var s1=wBox('1) ເພີ່ມ ແລະ ເລືອກຂໍ້ຄວາມ (ເພີ່ມເທື່ອລະ 100–200 ໄດ້)');
-    var ta=document.createElement('textarea');ta.rows=4;ta.placeholder='ວາງຫຼາຍແຖວ — ແບບງ່າຍ:\nпривет, как дела?\nຫຼື: ລັດເຊຍ | ຄຳອ່ານລາວ | ຄຳແປລາວ\nຫຼື: ລັດເຊຍ | ຄຳແປລາວ\nຫຼືຮູບແບບ "61. ປະໂຫຍກ / ຄຳອ່ານ: / ຄຳແປ:"';ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:15px/1.6 system-ui,"Noto Sans Lao",sans-serif';
+    var ta=document.createElement('textarea');ta.rows=4;ta.placeholder='ວາງຫຼາຍແຖວ — ແບບງ່າຍ:\nпривет, как дела?\nຫຼື: ລັດເຊຍ | ຄຳອ່ານລາວ | ຄຳແປ\nຫຼື: ລັດເຊຍ | ຄຳແປ\nຫຼືຮູບແບບ "61. ປະໂຫຍກ / ຄຳອ່ານ: / ຄຳແປ:"';ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--mono);color:var(--fg);font:15px/1.6 system-ui,"Noto Sans Lao",sans-serif';
     var r1=el('div');r1.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
     var fi=document.createElement('input');fi.type='file';fi.accept='.txt,text/plain';fi.style.display='none';fi.onchange=function(){var f=fi.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){ta.value=String(rd.result||'')};rd.readAsText(f)};
     function addFromText(){var L=wParse(ta.value);if(!L.length){msg.textContent='ອ່ານບໍ່ພົບປະໂຫຍກລັດເຊຍ';return}var n=wAdd(L,false);ta.value='';msg.textContent='ເພີ່ມ '+n+' ປະໂຫຍກ'+(L.length-n?' (ຂ້າມ '+(L.length-n)+' ທີ່ຊ້ຳ)':'');draw();pv();if(n&&WQ.slice(-n).some(function(q){return !q.pron||!q.mean})&&confirm('ເຕີມຄຳອ່ານ/ຄຳແປທີ່ຂາດ ໃຫ້ອັດຕະໂນມັດເລີຍບໍ?'))fillMissing()}
@@ -285,6 +289,9 @@ window.__lrRead={ru2lo:ru2lo,ipa2lo:ipa2lo,readCands:readCands};
     s1.appendChild(ta);s1.appendChild(r1);s1.appendChild(fi);
     var fl=document.createElement('input');fl.placeholder='🔎 ກັ່ນຕອງ';fl.style.cssText='width:100%;box-sizing:border-box;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--mono);color:var(--fg);padding:0 10px;font:inherit';
     var r2=el('div');r2.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+    var lg=document.createElement('select');lg.style.cssText='min-height:44px;border-radius:10px;border:1px solid var(--accent);background:var(--mono);color:var(--fg);padding:0 10px';WLANGS.forEach(function(x){lg.add(new Option('🌐 ແປເປັນ: '+x[1],x[0]))});lg.value=WL;lg.onchange=function(){WL=lg.value;try{localStorage.setItem('lr-wall-lang',WL)}catch(e){}msg.textContent='ພາສາຄຳແປ: '+lg.options[lg.selectedIndex].text+' — ກົດ "ແປໃໝ່" ເພື່ອແປຂໍ້ຄວາມທີ່ເລືອກ'};
+    r2.appendChild(lg);
+    r2.appendChild(wBtn('🔁 ແປໃໝ່ (ທີ່ເລືອກ)',function(){retr()},'border-color:var(--accent)'));
     r2.appendChild(wBtn('ເລືອກທັງໝົດ',function(){vis().forEach(function(q){sel[q.id]=1});draw();pv()}));r2.appendChild(wBtn('ເລືອກເບີ ... ຫາ ...',function(){var a=parseInt(prompt('ຈາກເບີ'),10),b2=parseInt(prompt('ເຖິງເບີ'),10);if(!a||!b2)return;WQ.forEach(function(q){if(q.no>=a&&q.no<=b2)sel[q.id]=1});draw();pv()}));r2.appendChild(wBtn('ລ້າງການເລືອກ',function(){sel={};draw();pv()}));
     r2.appendChild(wBtn('✨ ເຕີມຄຳອ່ານ/ຄຳແປທີ່ຂາດ',function(){fillMissing()},'border-color:var(--accent)'));
     var cnt=el('div');cnt.style.cssText='font-size:13px;color:var(--muted)';
@@ -305,10 +312,14 @@ window.__lrRead={ru2lo:ru2lo,ipa2lo:ipa2lo,readCands:readCands};
       if(!V.length)list.appendChild(el('div',null,'ຍັງບໍ່ມີຂໍ້ຄວາມ — ວາງຂໍ້ຄວາມດ້ານເທິງ ແລ້ວກົດ ➕'));upd()}
     function upd(){cnt.textContent='ທັງໝົດ '+WQ.length+' ປະໂຫຍກ · ເລືອກແລ້ວ '+nsel().length;go.textContent='🖼 ສ້າງ '+nsel().length+' ຮູບ';window.__bc.textContent='ເລືອກ '+nsel().length;go.disabled=!nsel().length}
     fl.oninput=draw;
+    async function retr(){var T=nsel();if(!T.length){msg.textContent='ເລືອກຂໍ້ຄວາມກ່ອນ';return}var n=0,i=0;msg.textContent='ກຳລັງແປ 0 / '+T.length;
+      async function one(){while(i<T.length){var q=T[i++];var m=await wTr(q.ru);if(m){q.mean=m;n++}if(WL!=='lo'){q.pron=wLat(String(q.ru).replace(/[.,!?;:«»"“”…]/g,' ').replace(/\s+/g,' ').trim());q.auto=1}else if(q.auto||!q.pron){q.pron=window.__lrRead.ru2lo(String(q.ru).replace(/[.,!?;:«»"“”…]/g,' ').replace(/\s+/g,' ').trim());q.auto=1}
+        if(n%5==0)msg.textContent='ກຳລັງແປ '+n+' / '+T.length}}
+      await Promise.all([one(),one(),one(),one()]);wSaveQ();msg.textContent='✅ ແປ '+n+' / '+T.length+' ເປັນ '+WL;draw();pv()}
     async function fillMissing(){var T=nsel();if(!T.length)T=WQ.slice();var need=T.filter(function(q){return !q.pron||!q.mean});if(!need.length){msg.textContent='ບໍ່ມີຂໍ້ຄວາມທີ່ຂາດ';return}
       var n=0,i=0,np=0,nm=0;msg.textContent='ກຳລັງເຕີມ 0 / '+need.length;
       async function one(){while(i<need.length){var q=need[i++];
-        if(!q.pron){var ru0=String(q.ru).replace(/[.,!?;:«»"“”…]/g,' ').replace(/\s+/g,' ').trim();q.pron=window.__lrRead.ru2lo(ru0);q.auto=1;np++}
+        if(!q.pron){var ru0=String(q.ru).replace(/[.,!?;:«»"“”…]/g,' ').replace(/\s+/g,' ').trim();q.pron=WL==='lo'?window.__lrRead.ru2lo(ru0):wLat(ru0);q.auto=1;np++}
         if(!q.mean){var m=await wTr(q.ru);if(m){q.mean=m;nm++}}
         n++;if(n%5==0||n==need.length)msg.textContent='ກຳລັງເຕີມ '+n+' / '+need.length}}
       await Promise.all([one(),one(),one(),one()]);wSaveQ();var left=need.filter(function(q){return !q.mean}).length;
@@ -341,7 +352,7 @@ window.__lrRead={ru2lo:ru2lo,ipa2lo:ipa2lo,readCands:readCands};
       var keys={};wAdd(ib.items.filter(function(x){return x&&x.ru}).map(function(x){keys[String(x.ru).toLowerCase()]=1;return{ru:String(x.ru).trim(),pron:String(x.pron||'').trim(),mean:String(x.mean||'').trim(),cat:'ຈາກການປະຊຸມ'}}),false);
       WQ.forEach(function(q){if(keys[q.ru.toLowerCase()])sel[q.id]=1});draw();upd();
       msg.textContent='📥 ຮັບ '+ib.items.length+' ຄຳຈາກຫ້ອງປະຊຸມ'+(ib.note?' — '+ib.note:'');
-      if(/[?&]auto=1/.test(location.search)){autoT=true;ab.checked=true;setTimeout(function(){fillMissing().then(function(){return gen()}).catch(function(){})},400)}else pv()}}
+      if(/[?&]auto=1/.test(location.search)){if(WL!=='lo'){await retr()}autoT=true;ab.checked=true;setTimeout(function(){fillMissing().then(function(){return gen()}).catch(function(){})},400)}else pv()}}
 
   openWall();window.__lrWall={parse:wParse,draw:wDraw,tpl:WTPL};
 })();
