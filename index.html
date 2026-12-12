@@ -3198,6 +3198,8 @@ function h(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls
 var tt;function toast(m){var o=document.getElementById("toast");if(o)o.remove();var e=h("div","",m);e.id="toast";e.setAttribute("role","status");document.body.appendChild(e);clearTimeout(tt);tt=setTimeout(function(){e.remove()},2800)}
 function applyPrefs(){var r=document.documentElement;if(S.theme=="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme);r.style.fontSize=S.font+"%"}
 applyPrefs();
+function syncTarget(){try{var L=window.LaoRusLang;if(!L)return;var v=S.lang,tg=({lo:1,th:1,en:1,vi:1,zh:1})[v]?v:"lo";if(L.LangState.target!==tg||L.LangState.source!=="ru")L.setLang("ru",tg)}catch(e){}}
+window.addEventListener("load",function(){setTimeout(syncTarget,400)});
 function fmtDate(ts){try{return new Intl.DateTimeFormat(S.lang=="lo"?"lo-LA":S.lang,{dateStyle:"medium",timeZone:P.tz}).format(new Date(ts))}catch(e){return new Date(ts).toLocaleDateString()}}
 function field(label,type,val,id){var l=h("label","fld"),s=h("span","",label),i=h("input");i.type=type||"text";i.value=val||"";if(id)i.id=id;if(type=="email")i.autocomplete="email";if(type=="password")i.autocomplete="current-password";l.appendChild(s);l.appendChild(i);l.input=i;return l}
 function btn(txt,cls,fn){var b=h("button",cls||"go",txt);b.type="button";b.onclick=function(){if(b.disabled)return;b.disabled=true;var done=function(){b.disabled=false},r;try{r=fn(b)}catch(e){done();toast(e.message||t("err"));return}if(r&&r.then)r.then(done,function(e){done();toast((e&&e.message)||t("err"))});else done()};return b}
@@ -3237,7 +3239,7 @@ V.set=function(b){
 function seg(label,opts,get,set){b.appendChild(h("div","tools",label));var s=h("div","seg");opts.forEach(function(o){var x=h("button","",o[1]);x.type="button";x.setAttribute("aria-pressed",String(get()==o[0]));x.onclick=function(){set(o[0]);save("ruSet",S);applyPrefs();show("set")};s.appendChild(x)});b.appendChild(s)}
 seg(t("theme"),[["auto",t("auto")],["light",t("light")],["dark",t("dark")]],function(){return S.theme},function(v){S.theme=v});
 seg(t("font"),[[90,"A-"],[100,"A"],[115,"A+"],[130,"A++"]],function(){return S.font},function(v){S.font=+v});
-seg(t("lang"),[["lo","ລາວ"],["th","ไทย"],["en","EN"],["ru","RU"],["vi","VI"],["zh","中文"]],function(){return S.lang},function(v){S.lang=v});
+seg(t("lang"),[["lo","ລາວ"],["th","ไทย"],["en","EN"],["ru","RU"],["vi","VI"],["zh","中文"]],function(){return S.lang},function(v){S.lang=v;syncTarget()});
 function settingsAction(icon,label,action){var x=h("button","mi");x.type="button";x.appendChild(h("span","",icon));x.appendChild(h("span","",label));x.onclick=action;b.appendChild(x)}
 settingsAction("🔐",t("login")+" / "+t("reg"),function(){show("auth")});
 settingsAction("🔊","ຄວາມໄວ / ສຽງ",function(){var s=document.getElementById("speech-speed-button");if(s)s.click()});
@@ -7724,7 +7726,7 @@ exBox=function(p){
     for(var i=0;i<list.length;i++){
       var c=list[i],ru=c.querySelector('.ru'),pr=c.querySelector('.pr'),lo=c.querySelector('.lo');
       var word=ru?(ru.dataset.laorusOriginal||ru.textContent):'';
-      if(pr){var po=pr.dataset.targetOriginal||(pr.dataset.targetOriginal=pr.textContent||'');pr.textContent=t==='th'?thaiPron(po):po;}
+      if(pr){var po=pr.dataset.targetOriginal||(pr.dataset.targetOriginal=pr.textContent||'');var _rc=pr.closest('.card'),_ru=_rc&&_rc.querySelector('.ru');pr.textContent=t==='th'?thaiPron(po):(t!=='lo'&&window.LaoRusLatinPron&&_ru?window.LaoRusLatinPron(_ru.dataset.laorusOriginal||_ru.textContent,t):po);}
       if(lo){var mo=lo.dataset.laorusOriginal||sourceMeaning(word)||lo.textContent;lo.dataset.laorusOriginal=mo;lo.textContent=await translate(mo,t);}
       var ex=c.querySelectorAll('.exl,.exn');for(var j=0;j<ex.length;j++){var eo=ex[j].dataset.targetOriginal||(ex[j].dataset.targetOriginal=ex[j].textContent||'');ex[j].textContent=await translate(eo,t);}
     }
@@ -7867,6 +7869,19 @@ exBox=function(p){
 })();
 </script>
 <!-- Force Russian pronunciation for every newly rendered .pr element -->
+<script id="laorus-latin-pron">
+(function(){
+ var base={'а':'a','б':'b','в':'v','г':'g','д':'d','е':'ye','ё':'yo','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'};
+ var vi={'д':'đ','ж':'zh','з':'z','ы':'ư','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'sh','э':'e','ю':'yu','я':'ya','ё':'yo','е':'ye','й':'i','у':'u','к':'c'};
+ function conv(ru,tg){var s=String(ru||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(),o='';
+  for(var i=0;i<s.length;i++){var c=s[i],m=base[c];if(m===undefined){o+=c;continue}
+   if(tg==='vi'&&vi[c]!==undefined)m=vi[c];
+   if(/[еёюя]/.test(c)&&i>0&&/[бвгджзклмнпрстфхцчшщ]/.test(s[i-1]))m=({'е':'e','ё':'o','ю':'u','я':'a'})[c];
+   o+=m}
+  return o.replace(/\s+/g,' ').trim()}
+ window.LaoRusLatinPron=conv;
+})();
+</script>
 <script id="laorus-russian-thai-pronunciation-force-v4">
 (function(){
  'use strict';
@@ -7875,8 +7890,8 @@ exBox=function(p){
  function convert(text){var raw=String(text||''),k=key(raw);if(special[k])return special[k];var s=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();var pairs=[['щ','ช'],['ж','ช'],['ч','ช'],['ш','ช'],['ц','ซ'],['ю','ยู'],['я','ยา'],['ё','โย'],['й','ย'],['ы','อึ'],['э','เอ'],['ъ',''],['ь','']];pairs.forEach(function(p){s=s.split(p[0]).join(p[1]);});var m={а:'อา',б:'บ',в:'ว',г:'ก',д:'ด',е:'เย',з:'ซ',и:'อี',к:'ค',л:'ล',м:'ม',н:'น',о:'โอ',п:'ป',р:'ร',с:'ส',т:'ต',у:'อู',ф:'ฟ',х:'ฮ',ъ:'',ы:'อึ',ь:'',э:'เอ',ю:'ยู',я:'ยา',' ':' ','-':'-','—':'—',',':',','.':'.','!':'!','?':'?','«':'«','»':'»',':':':',';':';'};var out='';for(var i=0;i<s.length;i++){var c=s[i];out+=Object.prototype.hasOwnProperty.call(m,c)?m[c]:c;}return out.replace(/อา(?=[ก-ฮ])/g,'า').replace(/โอ(?=[ก-ฮ])/g,'โ').replace(/อี(?=[ก-ฮ])/g,'ี').replace(/อู(?=[ก-ฮ])/g,'ู').replace(/\s+/g,' ').trim();}
  function target(){return window.LaoRusLang&&window.LaoRusLang.LangState?window.LaoRusLang.LangState.target:'lo';}
  function findRussian(pr){var root=pr.closest('.card,.fc,.txt,article,li');if(!root)return '';var r=root.querySelector('.ru');return r?(r.dataset.russianSource||(r.dataset.russianSource=r.textContent||'')):'';}
- function apply(){var th=target()==='th';document.querySelectorAll('.pr').forEach(function(pr){var ru=findRussian(pr);if(!ru)return;if(!pr.dataset.laoPronunciation)pr.dataset.laoPronunciation=pr.textContent||'';pr.dataset.russianSource=ru;pr.textContent=th?convert(ru):pr.dataset.laoPronunciation;});}
- function hook(){apply();var d=window.draw;if(typeof d==='function'&&!window.__pronForceDraw){window.draw=function(){var r=d.apply(this,arguments);setTimeout(apply,0);setTimeout(apply,180);return r;};window.__pronForceDraw=true;}new MutationObserver(function(){if(target()==='th')setTimeout(apply,0);}).observe(document.body,{childList:true,subtree:true});setInterval(apply,700);}
+ function apply(){var th=target()==='th';document.querySelectorAll('.pr').forEach(function(pr){var ru=findRussian(pr);if(!ru)return;if(!pr.dataset.laoPronunciation)pr.dataset.laoPronunciation=pr.textContent||'';pr.dataset.russianSource=ru;var tg=target(),lp=window.LaoRusLatinPron;pr.textContent=th?convert(ru):(tg!=='lo'&&lp?lp(ru,tg):pr.dataset.laoPronunciation);});}
+ function hook(){apply();var d=window.draw;if(typeof d==='function'&&!window.__pronForceDraw){window.draw=function(){var r=d.apply(this,arguments);setTimeout(apply,0);setTimeout(apply,180);return r;};window.__pronForceDraw=true;}new MutationObserver(function(){if(target()!=='lo')setTimeout(apply,0);}).observe(document.body,{childList:true,subtree:true});setInterval(apply,700);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook,{once:true});else hook();window.LaoRusRussianThaiPronunciationForce={refresh:apply,convert:convert};
 })();
 </script>
