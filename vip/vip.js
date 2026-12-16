@@ -9,6 +9,7 @@ import {
 
 /* ───────────── 1) CONFIG — แก้เฉพาะตรงนี้ ───────────── */
 const CONFIG = {
+  FREE_FOR_ALL: true,                          // true = ປິດລະບົບ VIP ທຸກຄົນໃຊ້ໄດ້ທຸກໝວດ (ປ່ຽນເປັນ false ເພື່ອເປີດ VIP ຄືນ)
   ADMIN_EMAIL: "Kkem295@gmail.com",
   BANK_NAME: "BCEL OnePay / LAO QR",
   ACCOUNT_NAME: "GAME KHAMSOUKTHAVONG MR",
@@ -73,7 +74,7 @@ function isVipCat(k) {
 // ปุ่มหมวดจริงลงท้ายด้วย "N ຄຳ" (ปุ่มกลุ่มลงท้าย "N ໝວດ", ปุ่มพิเศษไม่มีจำนวน) — อ่านจากข้อความ เพราะสคริปต์ภาษาของแอปอาจแปลง <span> เป็นข้อความล้วน
 const isCatBtn = (b) => !b.classList.contains("gh") && /\d+\s*ຄຳ\s*$/.test((b.textContent || "").replace(/🔒/g, ""));
 const catName = (b) => (b.textContent || "").replace(/🔒/g, "").replace(/\s*\d+\s*ຄຳ\s*$/, "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
-const locked = (k) => isVipCat(k) && !S.premium;
+const locked = (k) => !CONFIG.FREE_FOR_ALL && isVipCat(k) && !S.premium;
 const pendingOrder = () => S.orders.find((o) => o.status === "pending");
 const lastOrder = () => S.orders[0];
 
@@ -191,9 +192,9 @@ function refreshLocks() {
 function buildDock() {
   const dock = $("dock"); if (!dock) return;
   let b = $("dk-vip");
-  if (!b) { b = document.createElement("button"); b.id = "dk-vip"; b.type = "button"; b.onclick = () => openModal(); dock.appendChild(b); }
-  b.classList.toggle("vip-dk-on", S.premium);
-  b.innerHTML = `<span class="di">👑</span><span>${S.premium ? "VIP ✓" : "VIP"}</span>`;
+  if (CONFIG.FREE_FOR_ALL) { if (b) b.remove(); } else if (!b) { b = document.createElement("button"); b.id = "dk-vip"; b.type = "button"; b.onclick = () => openModal(); dock.appendChild(b); }
+  if (b && !CONFIG.FREE_FOR_ALL) { b.classList.toggle("vip-dk-on", S.premium);
+  b.innerHTML = `<span class="di">👑</span><span>${S.premium ? "VIP ✓" : "VIP"}</span>`; }
   let a = $("dk-vipadmin");
   if (isAdmin()) {
     if (!a) { a = document.createElement("button"); a.id = "dk-vipadmin"; a.type = "button"; a.onclick = openAdmin; dock.appendChild(a); }
@@ -204,6 +205,7 @@ function buildDock() {
 /* ───────────── 8) Learner modal ───────────── */
 let lastFocus = null;
 function openModal(step) {
+  if (CONFIG.FREE_FOR_ALL && !isAdmin()) return;
   lastFocus = document.activeElement;
   S.step = step || (S.premium ? "active" : "offer");
   $("vip-modal").hidden = false; document.body.style.overflow = "hidden";
