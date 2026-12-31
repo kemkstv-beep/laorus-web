@@ -490,7 +490,7 @@ body:not(.fav-only) #fav-export{display:none!important}
 <button class="lr2-tile lr2-card" data-lr2="voice" style="--c1:#c0392b;--c2:#ee7b6c" type="button"><span aria-hidden="true" class="lr2-art"><svg fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewbox="0 0 120 76"><rect fill="#ffffff33" height="34" rx="10" width="20" x="50" y="10"></rect><path d="M42 36a18 18 0 0 0 36 0M60 54v10M50 64h20M30 26v14M20 30v6M90 26v14M100 30v6"></path></svg></span><span class="lr2-txt"><b>ຝຶກສຽງ</b><small>ຟັງສຽງອ່ານ ແລະ ຝຶກອອກສຽງ</small></span></button>
 <button class="lr2-tile lr2-card" data-lr2="legacy" style="--c1:#2e8b57;--c2:#6cc791" type="button"><span aria-hidden="true" class="lr2-art"><svg fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewbox="0 0 120 76"><path d="M60 14L16 32l44 18 44-18z" fill="#ffffff22"></path><path d="M32 40v14c0 6 13 10 28 10s28-4 28-10V40M104 34v20"></path></svg></span><span class="lr2-txt"><b>ບົດຮຽນ ແລະ Flashcard</b><small>ຄັງຄຳສັບ, flashcards, quiz ແລະ ບົດຮຽນເດີມ</small></span></button>
 </div>
-<div class="lr2-note"><b>ຈຸດປະສົງ:</b> LaoRus ສ້າງຂຶ້ນເພື່ອເປີດໂອກາດໃຫ້ຄົນລາວສາມາດຮຽນພາສາລັດເຊຍດ້ວຍຕົນເອງໄດ້ຟຣີ ເລີ່ມຈາກພື້ນຖານໄປຫາການນຳໃຊ້ຈິງ. ພັດທະນາໂດຍ ວທ ເກມ ຄຳສຸກຖາວົງ.</div>
+<div class="lr2-note"><b>ຈຸດປະສົງ:</b> LaoRus ສ້າງຂຶ້ນເພື່ອເປີດໂອກາດໃຫ້ຄົນລາວສາມາດຮຽນພາສາລັດເຊຍດ້ວຍຕົນເອງໄດ້ຟຣີ ເລີ່ມຈາກພື້ນຖານໄປຫາການນຳໃຊ້ຈິງ.</div>
 </section>
 <div aria-label="LaoRus" aria-live="polite" id="lr-splash" role="status"><div class="ls-in">
 <div class="ls-glow"></div>
@@ -512,7 +512,7 @@ body:not(.fav-only) #fav-export{display:none!important}
 <p class="lr-ru">Русский язык для лаосцев</p>
 <p class="lr-slogan">ຮຽນງ່າຍ • ຈື່ໄວ • ໃຊ້ໄດ້ຈິງ</p></div>
 <i aria-hidden="true" class="lr-bar"><b></b><b></b><b></b></i></header>
-<p class="brand">ພັດທະນາໂດຍ: ວ.ທ ເກມ ຄຳສຸກຖາວົງ</p>
+<p class="brand" hidden></p>
 <div id="fc-top"><p aria-live="polite" class="fc-streak" id="fc-streak"></p><div id="fc-pbar"><i></i></div></div>
 <button class="go" id="gbtn">📘 ໄວຍາກອນ ແລະ ຄຳກິລິຍາ</button>
 <button class="go" id="mybtn" style="margin-top:8px" type="button">📒 ຄຳສັບຂອງຂ້ອຍ &amp; ເຄື່ອງມື (Мои слова)</button>
@@ -5617,10 +5617,10 @@ window.addEventListener("load",run);
 function ready(){
  var main=document.querySelector('main'); if(!main||document.getElementById('kem-home'))return false;
  var labels={
- lo:{title:'ພັດທະນາໂດຍ: ວ.ທ ເກມ ຄຳສຸກຖາວົງ',sub:'ຄູ່ມືເລີ່ມໃຊ້ · ຄຳສັບທັງໝົດ',words:'ຄຳສັບ',cats:'ໝວດ',how:'ວິທີໃຊ້',guide:'ຄົ້ນຫາຄຳລັດເຊຍ ຫຼື ລາວ, ເລືອກໝວດ, ກົດຄຳເພື່ອເບິ່ງຄວາມໝາຍ ແລະ ກົດ 🔊 ເພື່ອຟັງ. ໃຊ້ Flashcard ແລະ ທົດສອບເພື່ອຝຶກຈື່.',ai:'AI ຄົ້ນຫາ ແລະ ຕອບຄຳຖາມ',ph:'ພິມຄຳຖາມ ຫຼື ຄຳສັບ...',search:'ຄົ້ນຫາ',send:'ສົ່ງ',all:'ທຸກໝວດ',found:'ຜົນການຄົ້ນຫາ',none:'ບໍ່ພົບຄຳທີ່ກົງກັນໃນຄັງຄຳສັບ.'},
- ru:{title:'Разработано: кхамсоуктхавонг кем',sub:'Быстрый старт · весь словарь',words:'Слова',cats:'Категории',how:'Как пользоваться',guide:'Ищите по-русски или на лаосском, выберите категорию, нажмите на слово для значения и 🔊 для озвучивания. Используйте карточки и тесты для повторения.',ai:'Поиск и ответы ИИ',ph:'Введите вопрос или слово…',search:'Найти',send:'Отправить',all:'Все категории',found:'Результаты поиска',none:'Совпадений в словаре не найдено.'},
- en:{title:'Developed by: KHAMSOUKTHAVONG KEM',sub:'Quick start · complete vocabulary',words:'Words',cats:'Categories',how:'How to use',guide:'Search in Russian or Lao, choose a category, tap a word to see its meaning and 🔊 to hear it. Use flashcards and quizzes to review.',ai:'AI vocabulary search & answers',ph:'Ask a question or enter a word…',search:'Search',send:'Send',all:'All categories',found:'Search results',none:'No matching words found in the vocabulary.'},
- th:{title:'Developed by: KHAMSOUKTHAVONG KEM',sub:'เริ่มต้นใช้งาน · คลังคำศัพท์ทั้งหมด',words:'คำศัพท์',cats:'หมวดหมู่',how:'วิธีใช้งาน',guide:'ค้นหาด้วยภาษารัสเซียหรือลาว เลือกหมวด แตะคำเพื่อดูความหมายและกด 🔊 เพื่อฟัง ใช้บัตรคำและแบบทดสอบเพื่อทบทวน',ai:'ค้นหาคำศัพท์และถาม AI',ph:'พิมพ์คำถามหรือคำศัพท์…',search:'ค้นหา',send:'ส่ง',all:'ทุกหมวด',found:'ผลการค้นหา',none:'ไม่พบคำที่ตรงกันในคลังคำศัพท์.'}
+ lo:{title:'ເລີ່ມຕົ້ນໃຊ້ງານ',sub:'ຄູ່ມືເລີ່ມໃຊ້ · ຄຳສັບທັງໝົດ',words:'ຄຳສັບ',cats:'ໝວດ',how:'ວິທີໃຊ້',guide:'ຄົ້ນຫາຄຳລັດເຊຍ ຫຼື ລາວ, ເລືອກໝວດ, ກົດຄຳເພື່ອເບິ່ງຄວາມໝາຍ ແລະ ກົດ 🔊 ເພື່ອຟັງ. ໃຊ້ Flashcard ແລະ ທົດສອບເພື່ອຝຶກຈື່.',ai:'AI ຄົ້ນຫາ ແລະ ຕອບຄຳຖາມ',ph:'ພິມຄຳຖາມ ຫຼື ຄຳສັບ...',search:'ຄົ້ນຫາ',send:'ສົ່ງ',all:'ທຸກໝວດ',found:'ຜົນການຄົ້ນຫາ',none:'ບໍ່ພົບຄຳທີ່ກົງກັນໃນຄັງຄຳສັບ.'},
+ ru:{title:'Начало работы',sub:'Быстрый старт · весь словарь',words:'Слова',cats:'Категории',how:'Как пользоваться',guide:'Ищите по-русски или на лаосском, выберите категорию, нажмите на слово для значения и 🔊 для озвучивания. Используйте карточки и тесты для повторения.',ai:'Поиск и ответы ИИ',ph:'Введите вопрос или слово…',search:'Найти',send:'Отправить',all:'Все категории',found:'Результаты поиска',none:'Совпадений в словаре не найдено.'},
+ en:{title:'Quick start',sub:'Quick start · complete vocabulary',words:'Words',cats:'Categories',how:'How to use',guide:'Search in Russian or Lao, choose a category, tap a word to see its meaning and 🔊 to hear it. Use flashcards and quizzes to review.',ai:'AI vocabulary search & answers',ph:'Ask a question or enter a word…',search:'Search',send:'Send',all:'All categories',found:'Search results',none:'No matching words found in the vocabulary.'},
+ th:{title:'เริ่มต้นใช้งาน',sub:'เริ่มต้นใช้งาน · คลังคำศัพท์ทั้งหมด',words:'คำศัพท์',cats:'หมวดหมู่',how:'วิธีใช้งาน',guide:'ค้นหาด้วยภาษารัสเซียหรือลาว เลือกหมวด แตะคำเพื่อดูความหมายและกด 🔊 เพื่อฟัง ใช้บัตรคำและแบบทดสอบเพื่อทบทวน',ai:'ค้นหาคำศัพท์และถาม AI',ph:'พิมพ์คำถามหรือคำศัพท์…',search:'ค้นหา',send:'ส่ง',all:'ทุกหมวด',found:'ผลการค้นหา',none:'ไม่พบคำที่ตรงกันในคลังคำศัพท์.'}
  };
  function getLang(){try{var x=localStorage.getItem('ruSet');if(x){x=JSON.parse(x);if(x.lang&&labels[x.lang])return x.lang}}catch(e){}return (document.documentElement.lang||'lo').slice(0,2) in labels?(document.documentElement.lang||'lo').slice(0,2):'lo'}
  var lang=getLang(),L=labels[lang]||labels.lo;
@@ -5638,7 +5638,7 @@ function ready(){
  var ai=document.createElement('section');ai.id='kem-ai';ai.innerHTML='<h2></h2><div class="kem-row"><input id="kem-q" type="search"><button id="kem-find" type="button"></button><button id="kem-send" type="button"></button></div><div id="kem-answer" aria-live="polite"></div>';
  var header=main.querySelector('.lr-hd'); if(header)header.insertAdjacentElement('afterend',home);else main.prepend(home);
  var vocab=document.getElementById('vocab');if(vocab)vocab.insertAdjacentElement('beforebegin',ai);else home.insertAdjacentElement('afterend',ai);
- function localize(l){L=labels[l]||labels.lo;var brand=document.querySelector('.brand');if(brand){brand.textContent=l==='ru'?'Разработано: кхамсоуктхавонг кем':(l==='en'?'Developed by: KHAMSOUKTHAVONG KEM':(l==='th'?'พัฒนาโดย: KHAMSOUKTHAVONG KEM':'ພັດທະນາໂດຍ: ວ.ທ ເກມ ຄຳສຸກຖາວົງ'));}home.querySelector('h2').textContent=L.title;home.querySelectorAll('.kem-stat span')[0].textContent=L.words;home.querySelectorAll('.kem-stat span')[1].textContent=L.cats;home.querySelector('label').textContent=L.how;document.getElementById('kem-guide').textContent=L.guide;ai.querySelector('h2').textContent=L.ai;document.getElementById('kem-q').placeholder=L.ph;document.getElementById('kem-find').textContent=L.search;document.getElementById('kem-send').textContent=L.send;document.getElementById('kem-lang').value=l;document.documentElement.lang=l}
+ function localize(l){L=labels[l]||labels.lo;var brand=document.querySelector('.brand');if(brand){brand.textContent='';brand.hidden=true;}home.querySelector('h2').textContent=L.title;home.querySelectorAll('.kem-stat span')[0].textContent=L.words;home.querySelectorAll('.kem-stat span')[1].textContent=L.cats;home.querySelector('label').textContent=L.how;document.getElementById('kem-guide').textContent=L.guide;ai.querySelector('h2').textContent=L.ai;document.getElementById('kem-q').placeholder=L.ph;document.getElementById('kem-find').textContent=L.search;document.getElementById('kem-send').textContent=L.send;document.getElementById('kem-lang').value=l;document.documentElement.lang=l}
  document.getElementById('kem-wc').textContent=words.length.toLocaleString();document.getElementById('kem-cc').textContent=cats.length.toLocaleString();localize(lang);
  document.getElementById('kem-lang').addEventListener('change',function(){localize(this.value);try{var o=JSON.parse(localStorage.getItem('ruSet')||'{}');o.lang=this.value;localStorage.setItem('ruSet',JSON.stringify(o))}catch(e){}});
  function search(){
@@ -5663,9 +5663,9 @@ document.addEventListener('DOMContentLoaded',function(){
   function fix(){
     var lang=l?l.value:(document.documentElement.lang||'lo');
     var h=document.querySelector('#kem-home h2');
-    if(h) h.textContent=lang==='ru'?'Разработано: кхамсоуктхавонг кем':lang==='en'?'Developed by: KHAMSOUKTHAVONG KEM':lang==='th'?'พัฒนาโดย: KHAMSOUKTHAVONG KEM':'ພັດທະນາໂດຍ: ວ.ທ ເກມ ຄຳສຸກຖາວົງ';
+    if(h) h.textContent=lang==='ru'?'Начало работы':lang==='en'?'Quick start':lang==='th'?'เริ่มต้นใช้งาน':'ເລີ່ມຕົ້ນໃຊ້ງານ';
     var b=document.querySelector('.brand');
-    if(b) b.textContent=lang==='ru'?'Разработано: кхамсоуктхавонг кем':lang==='en'?'Developed by: KHAMSOUKTHAVONG KEM':lang==='th'?'พัฒนาโดย: KHAMSOUKTHAVONG KEM':'ພັດທະນາໂດຍ: ວ.ທ ເກມ ຄຳສຸກຖາວົງ';
+    if(b) b.textContent='';b.hidden=true;
   }
   fix(); if(l) l.addEventListener('change',fix);
 });
@@ -8630,14 +8630,14 @@ import {
 const CONFIG = {
   FREE_FOR_ALL: true,                          // true = ປິດລະບົບ VIP ທຸກຄົນໃຊ້ໄດ້ທຸກໝວດ (ປ່ຽນເປັນ false ເພື່ອເປີດ VIP ຄືນ)
   ADMIN_EMAIL: "Kkem295@gmail.com",
-  BANK_NAME: "BCEL OnePay / LAO QR",
-  ACCOUNT_NAME: "GAME KHAMSOUKTHAVONG MR",
-  ACCOUNT_NO: "095-12-xxxxx546",
+  BANK_NAME: "",
+  ACCOUNT_NAME: "",
+  ACCOUNT_NO: "",
   WHATSAPP_NUMBER: "",                         // ໃສ່ເບີ WhatsApp ຖ້າຕ້ອງການສະແດງປຸ່ມ (ເຊັ່ນ 85620xxxxxxxx) — ຫວ່າງ = ເຊື່ອງປຸ່ມ
   PLANS: [
-    { id: "3m",  months: 3,  amount: 50000,  label: "3 ເດືອນ",  qr: "img/qr.jpg" },
-    { id: "6m",  months: 6,  amount: 100000, label: "6 ເດືອນ",  qr: "img/qr.jpg" },
-    { id: "1y",  months: 12, amount: 150000, label: "1 ປີ",     qr: "img/qr.jpg" }
+    { id: "3m",  months: 3,  amount: 50000,  label: "3 ເດືອນ",  qr: "" },
+    { id: "6m",  months: 6,  amount: 100000, label: "6 ເດືອນ",  qr: "" },
+    { id: "1y",  months: 12, amount: 150000, label: "1 ປີ",     qr: "" }
   ],
 
   // หมวดที่ล็อกเป็นพรีเมียม: ชื่อหมวดตรงกับ regex ใด ๆ ด้านล่าง = ล็อก
@@ -8904,9 +8904,7 @@ function renderPay(body) {
   const p = planById(S.plan);
   body.innerHTML = `
   <div class="vip-pay">
-    <p class="vip-note" style="margin:0">ສະແກນ QR ດ້ວຍແອັບທະນາຄານ (${esc(CONFIG.BANK_NAME)})</p>
-    <img id="lao-qr-img" class="vip-qr" alt="LAO QR ${esc(p.label)} ${p.amount}" src="${esc(p.qr)}" />
-    <div>ຊື່ບັນຊີ</div><div class="acc">${esc(CONFIG.ACCOUNT_NAME)}</div><div class="vip-note" style="margin:0">${esc(CONFIG.ACCOUNT_NO)}</div>
+    ${p.qr?`<p class="vip-note" style="margin:0">ສະແກນ QR ດ້ວຍແອັບທະນາຄານ</p><img id="lao-qr-img" class="vip-qr" alt="LAO QR" src="${esc(p.qr)}" />`:""}${CONFIG.ACCOUNT_NAME?`<div>ຊື່ບັນຊີ</div><div class="acc">${esc(CONFIG.ACCOUNT_NAME)}</div><div class="vip-note" style="margin:0">${esc(CONFIG.ACCOUNT_NO)}</div>`:""}
     <div style="margin-top:6px">ຍອດໂອນ</div><div class="amt">${fmtLak(p.amount)}</div><div class="vip-note" style="margin:2px 0 0">ແພັກເກັດ ${esc(p.label)} · ໂອນຍອດໃຫ້ຖືກຕ້ອງຕາມແພັກເກັດ (QR ບໍ່ໄດ້ກຳນົດຍອດ ໃຫ້ພິມຍອດເອງ)</div>
   </div>
   <div id="vip-ferr" class="vip-warn" hidden></div>

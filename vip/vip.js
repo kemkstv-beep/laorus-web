@@ -11,14 +11,14 @@ import {
 const CONFIG = {
   FREE_FOR_ALL: true,                          // true = ປິດລະບົບ VIP ທຸກຄົນໃຊ້ໄດ້ທຸກໝວດ (ປ່ຽນເປັນ false ເພື່ອເປີດ VIP ຄືນ)
   ADMIN_EMAIL: "Kkem295@gmail.com",
-  BANK_NAME: "BCEL OnePay / LAO QR",
-  ACCOUNT_NAME: "GAME KHAMSOUKTHAVONG MR",
-  ACCOUNT_NO: "095-12-xxxxx546",
+  BANK_NAME: "",
+  ACCOUNT_NAME: "",
+  ACCOUNT_NO: "",
   WHATSAPP_NUMBER: "",                         // ໃສ່ເບີ WhatsApp ຖ້າຕ້ອງການສະແດງປຸ່ມ (ເຊັ່ນ 85620xxxxxxxx) — ຫວ່າງ = ເຊື່ອງປຸ່ມ
   PLANS: [
-    { id: "3m",  months: 3,  amount: 50000,  label: "3 ເດືອນ",  qr: "img/qr.jpg" },
-    { id: "6m",  months: 6,  amount: 100000, label: "6 ເດືອນ",  qr: "img/qr.jpg" },
-    { id: "1y",  months: 12, amount: 150000, label: "1 ປີ",     qr: "img/qr.jpg" }
+    { id: "3m",  months: 3,  amount: 50000,  label: "3 ເດືອນ",  qr: "" },
+    { id: "6m",  months: 6,  amount: 100000, label: "6 ເດືອນ",  qr: "" },
+    { id: "1y",  months: 12, amount: 150000, label: "1 ປີ",     qr: "" }
   ],
 
   // หมวดที่ล็อกเป็นพรีเมียม: ชื่อหมวดตรงกับ regex ใด ๆ ด้านล่าง = ล็อก
@@ -285,9 +285,7 @@ function renderPay(body) {
   const p = planById(S.plan);
   body.innerHTML = `
   <div class="vip-pay">
-    <p class="vip-note" style="margin:0">ສະແກນ QR ດ້ວຍແອັບທະນາຄານ (${esc(CONFIG.BANK_NAME)})</p>
-    <img id="lao-qr-img" class="vip-qr" alt="LAO QR ${esc(p.label)} ${p.amount}" src="${esc(p.qr)}" />
-    <div>ຊື່ບັນຊີ</div><div class="acc">${esc(CONFIG.ACCOUNT_NAME)}</div><div class="vip-note" style="margin:0">${esc(CONFIG.ACCOUNT_NO)}</div>
+    ${p.qr?`<p class="vip-note" style="margin:0">ສະແກນ QR ດ້ວຍແອັບທະນາຄານ</p><img id="lao-qr-img" class="vip-qr" alt="LAO QR" src="${esc(p.qr)}" />`:""}${CONFIG.ACCOUNT_NAME?`<div>ຊື່ບັນຊີ</div><div class="acc">${esc(CONFIG.ACCOUNT_NAME)}</div><div class="vip-note" style="margin:0">${esc(CONFIG.ACCOUNT_NO)}</div>`:""}
     <div style="margin-top:6px">ຍອດໂອນ</div><div class="amt">${fmtLak(p.amount)}</div><div class="vip-note" style="margin:2px 0 0">ແພັກເກັດ ${esc(p.label)} · ໂອນຍອດໃຫ້ຖືກຕ້ອງຕາມແພັກເກັດ (QR ບໍ່ໄດ້ກຳນົດຍອດ ໃຫ້ພິມຍອດເອງ)</div>
   </div>
   <div id="vip-ferr" class="vip-warn" hidden></div>
